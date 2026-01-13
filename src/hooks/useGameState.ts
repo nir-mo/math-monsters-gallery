@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 
-export type Operation = 'addition' | 'subtraction' | 'multiplication';
+export type Operation = 'addition' | 'subtraction' | 'multiplication' | 'division';
 
 export interface GameSettings {
   operations: Operation[];
   addSubRange: [number, number]; // min and max for addition/subtraction
   multiplyRange: [number, number]; // min and max for multiplication
+  divideRange: [number, number]; // min and max for division divisor
 }
 
 export interface GameState {
@@ -18,6 +19,7 @@ const defaultSettings: GameSettings = {
   operations: ['addition'],
   addSubRange: [0, 10],
   multiplyRange: [0, 5],
+  divideRange: [1, 5],
 };
 
 const STORAGE_KEY = 'math-creatures-game-state';
