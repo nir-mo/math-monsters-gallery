@@ -21,7 +21,7 @@ interface Problem {
 }
 
 const generateProblem = (settings: GameSettings): Problem => {
-  const { operations, addSubRange, multiplyRange } = settings;
+  const { operations, addSubRange, multiplyRange, divideRange } = settings;
   const operation = operations[Math.floor(Math.random() * operations.length)];
   
   let num1: number, num2: number, answer: number, display: string;
@@ -31,6 +31,13 @@ const generateProblem = (settings: GameSettings): Problem => {
     num2 = Math.floor(Math.random() * (multiplyRange[1] - multiplyRange[0] + 1)) + multiplyRange[0];
     answer = num1 * num2;
     display = `${num1} × ${num2}`;
+  } else if (operation === 'division') {
+    // Generate division with clean integer answers
+    num2 = Math.floor(Math.random() * (divideRange[1] - divideRange[0] + 1)) + divideRange[0];
+    if (num2 === 0) num2 = 1; // Avoid division by zero
+    answer = Math.floor(Math.random() * 10) + 1; // Answer between 1-10
+    num1 = num2 * answer; // This ensures clean division
+    display = `${num1} ÷ ${num2}`;
   } else if (operation === 'addition') {
     num1 = Math.floor(Math.random() * (addSubRange[1] - addSubRange[0] + 1)) + addSubRange[0];
     num2 = Math.floor(Math.random() * (addSubRange[1] - addSubRange[0] + 1)) + addSubRange[0];

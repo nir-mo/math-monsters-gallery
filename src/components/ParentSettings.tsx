@@ -46,6 +46,14 @@ export const ParentSettings = ({
     }
   };
   
+  const updateDivideRange = (index: 0 | 1, value: number) => {
+    const newRange: [number, number] = [...(settings.divideRange || [1, 5])] as [number, number];
+    newRange[index] = Math.max(1, value); // Divisor must be at least 1
+    if (newRange[0] <= newRange[1]) {
+      onUpdateSettings({ divideRange: newRange });
+    }
+  };
+  
   return (
     <div className="min-h-screen p-4 pb-24">
       {/* Header */}
@@ -73,7 +81,7 @@ export const ParentSettings = ({
           </p>
           
           <div className="flex flex-wrap gap-3">
-            {(['addition', 'subtraction', 'multiplication'] as Operation[]).map(op => (
+            {(['addition', 'subtraction', 'multiplication', 'division'] as Operation[]).map(op => (
               <Button
                 key={op}
                 variant={settings.operations.includes(op) ? "default" : "outline"}
@@ -83,6 +91,7 @@ export const ParentSettings = ({
                 {op === 'addition' && '+ Addition'}
                 {op === 'subtraction' && '− Subtraction'}
                 {op === 'multiplication' && '× Multiplication'}
+                {op === 'division' && '÷ Division'}
               </Button>
             ))}
           </div>
@@ -158,7 +167,42 @@ export const ParentSettings = ({
           </section>
         )}
         
-        {/* Reset Progress */}
+        {/* Division Range */}
+        {settings.operations.includes('division') && (
+          <section className="bg-card rounded-2xl p-6 shadow-card">
+            <h2 className="text-xl font-bold mb-4">Division Range</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              Divisor will be between {settings.divideRange?.[0] || 1} and {settings.divideRange?.[1] || 5}.
+            </p>
+            
+            <div className="flex items-center gap-4">
+              <div className="flex-1">
+                <label className="text-sm font-medium mb-1 block">Min</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={12}
+                  value={settings.divideRange?.[0] || 1}
+                  onChange={(e) => updateDivideRange(0, parseInt(e.target.value) || 1)}
+                  className="w-full h-12 rounded-xl border-2 border-input bg-background px-4 text-lg font-bold text-center"
+                />
+              </div>
+              <span className="text-2xl font-bold text-muted-foreground mt-6">to</span>
+              <div className="flex-1">
+                <label className="text-sm font-medium mb-1 block">Max</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={12}
+                  value={settings.divideRange?.[1] || 5}
+                  onChange={(e) => updateDivideRange(1, parseInt(e.target.value) || 1)}
+                  className="w-full h-12 rounded-xl border-2 border-input bg-background px-4 text-lg font-bold text-center"
+                />
+              </div>
+            </div>
+          </section>
+        )}
+        
         <section className="bg-card rounded-2xl p-6 shadow-card border-2 border-destructive/20">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-destructive" />
