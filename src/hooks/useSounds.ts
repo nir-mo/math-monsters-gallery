@@ -3,7 +3,7 @@ import { useRef, useCallback, useEffect, useState } from 'react';
 // Using royalty-free sound URLs - these are placeholder URLs that work with HTML5 Audio
 // In production, you'd host these sounds or generate via ElevenLabs API
 const SOUNDS = {
-  ambient: 'https://assets.mixkit.co/music/preview/mixkit-dreaming-big-31.mp3',
+  ambient: 'http://www.kayotix.com/av/music/mp3/ambient/kayotix-beautifull_storm.mp3',
   success: 'https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3',
   mistake: 'https://assets.mixkit.co/active_storage/sfx/2955/2955-preview.mp3',
 };

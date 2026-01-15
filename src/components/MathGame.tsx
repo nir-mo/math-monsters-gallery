@@ -100,9 +100,7 @@ const calculatePoints = (
   }
 };
 
-interface MathGamePropsExtended extends MathGameProps {
-  onStartAmbient?: () => void;
-}
+
 
 export const MathGame = ({ 
   settings, 
@@ -111,8 +109,7 @@ export const MathGame = ({
   onBack,
   onPlaySuccess,
   onPlayMistake,
-  onStartAmbient,
-}: MathGamePropsExtended) => {
+}: MathGameProps) => {
   const [problem, setProblem] = useState<Problem>(() => generateProblem(settings));
   const [options, setOptions] = useState<number[]>(() => generateOptions(problem.answer));
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
@@ -121,7 +118,6 @@ export const MathGame = ({
   const [totalCorrect, setTotalCorrect] = useState(0);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(settings.timerSeconds);
   const [lastPoints, setLastPoints] = useState(0);
-  const [hasInteracted, setHasInteracted] = useState(false);
   
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(Date.now());
@@ -160,12 +156,6 @@ export const MathGame = ({
   
   const handleAnswer = (answer: number) => {
     if (feedback !== null) return;
-    
-    // Start ambient music on first interaction (browser requires user gesture)
-    if (!hasInteracted) {
-      setHasInteracted(true);
-      onStartAmbient?.();
-    }
     
     setSelectedAnswer(answer);
     
