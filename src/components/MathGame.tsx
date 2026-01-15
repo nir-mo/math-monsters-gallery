@@ -1,15 +1,17 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { PointsDisplay } from '@/components/PointsDisplay';
 import { GameSettings, Operation } from '@/hooks/useGameState';
 import { cn } from '@/lib/utils';
-import { Check, X, ArrowLeft, Trophy } from 'lucide-react';
+import { Check, X, ArrowLeft, Trophy, Clock } from 'lucide-react';
 
 interface MathGameProps {
   settings: GameSettings;
   points: number;
   onAddPoints: (amount: number) => void;
   onBack: () => void;
+  onPlaySuccess: () => void;
+  onPlayMistake: () => void;
 }
 
 interface Problem {
@@ -32,11 +34,10 @@ const generateProblem = (settings: GameSettings): Problem => {
     answer = num1 * num2;
     display = `${num1} × ${num2}`;
   } else if (operation === 'division') {
-    // Generate division with clean integer answers
     num2 = Math.floor(Math.random() * (divideRange[1] - divideRange[0] + 1)) + divideRange[0];
-    if (num2 === 0) num2 = 1; // Avoid division by zero
-    answer = Math.floor(Math.random() * 10) + 1; // Answer between 1-10
-    num1 = num2 * answer; // This ensures clean division
+    if (num2 === 0) num2 = 1;
+    answer = Math.floor(Math.random() * 10) + 1;
+    num1 = num2 * answer;
     display = `${num1} ÷ ${num2}`;
   } else if (operation === 'addition') {
     num1 = Math.floor(Math.random() * (addSubRange[1] - addSubRange[0] + 1)) + addSubRange[0];
@@ -44,9 +45,8 @@ const generateProblem = (settings: GameSettings): Problem => {
     answer = num1 + num2;
     display = `${num1} + ${num2}`;
   } else {
-    // Subtraction - make sure result is positive
     num1 = Math.floor(Math.random() * (addSubRange[1] - addSubRange[0] + 1)) + addSubRange[0];
-    num2 = Math.floor(Math.random() * (num1 + 1)); // num2 <= num1
+    num2 = Math.floor(Math.random() * (num1 + 1));
     answer = num1 - num2;
     display = `${num1} − ${num2}`;
   }
@@ -68,13 +68,79 @@ const generateOptions = (correctAnswer: number): number[] => {
   return Array.from(options).sort(() => Math.random() - 0.5);
 };
 
-export const MathGame = ({ settings, points, onAddPoints, onBack }: MathGameProps) => {
+// Calculate points based on time remaining
+const calculatePoints = (
+  timeRemaining: number | null, 
+  totalTime: number | null,
+  streak: number
+): number => {
+  const streakBonus = Math.floor(streak / 3);
+  
+  if (totalTime === null || timeRemaining === null) {
+    // No timer mode - flat 1 point + streak bonus
+    return 1 + streakBonus;
+  }
+  
+  if (timeRemaining <= 0) {
+    // Time expired - only 1 point
+    return 1;
+  }
+  
+  const percentRemaining = timeRemaining / totalTime;
+  
+  if (percentRemaining > 0.66) {
+    // Quick answer (>66% time left) - 3 points
+    return 3 + streakBonus;
+  } else if (percentRemaining > 0.33) {
+    // Medium answer (33-66% time left) - 2 points
+    return 2 + streakBonus;
+  } else {
+    // Slow answer (<33% time left) - 1 point
+    return 1 + streakBonus;
+  }
+};
+
+export const MathGame = ({ 
+  settings, 
+  points, 
+  onAddPoints, 
+  onBack,
+  onPlaySuccess,
+  onPlayMistake,
+}: MathGameProps) => {
   const [problem, setProblem] = useState<Problem>(() => generateProblem(settings));
   const [options, setOptions] = useState<number[]>(() => generateOptions(problem.answer));
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
   const [streak, setStreak] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [totalCorrect, setTotalCorrect] = useState(0);
+  const [timeRemaining, setTimeRemaining] = useState<number | null>(settings.timerSeconds);
+  const [lastPoints, setLastPoints] = useState(0);
+  
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const startTimeRef = useRef<number>(Date.now());
+  
+  // Timer logic
+  useEffect(() => {
+    if (settings.timerSeconds === null) return;
+    
+    // Reset timer for new problem
+    setTimeRemaining(settings.timerSeconds);
+    startTimeRef.current = Date.now();
+    
+    timerRef.current = setInterval(() => {
+      setTimeRemaining(prev => {
+        if (prev === null || prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+    
+    return () => {
+      if (timerRef.current) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [problem, settings.timerSeconds]);
   
   const nextProblem = useCallback(() => {
     const newProblem = generateProblem(settings);
@@ -82,6 +148,8 @@ export const MathGame = ({ settings, points, onAddPoints, onBack }: MathGameProp
     setOptions(generateOptions(newProblem.answer));
     setFeedback(null);
     setSelectedAnswer(null);
+    setTimeRemaining(settings.timerSeconds);
+    startTimeRef.current = Date.now();
   }, [settings]);
   
   const handleAnswer = (answer: number) => {
@@ -89,9 +157,17 @@ export const MathGame = ({ settings, points, onAddPoints, onBack }: MathGameProp
     
     setSelectedAnswer(answer);
     
+    // Stop timer
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+    }
+    
     if (answer === problem.answer) {
       setFeedback('correct');
-      const pointsEarned = 1 + Math.floor(streak / 3); // Bonus points for streaks
+      onPlaySuccess();
+      
+      const pointsEarned = calculatePoints(timeRemaining, settings.timerSeconds, streak);
+      setLastPoints(pointsEarned);
       onAddPoints(pointsEarned);
       setStreak(prev => prev + 1);
       setTotalCorrect(prev => prev + 1);
@@ -99,11 +175,27 @@ export const MathGame = ({ settings, points, onAddPoints, onBack }: MathGameProp
       setTimeout(nextProblem, 1200);
     } else {
       setFeedback('wrong');
+      onPlayMistake();
       setStreak(0);
       
       setTimeout(nextProblem, 1500);
     }
   };
+  
+  // Timer bar color
+  const getTimerColor = () => {
+    if (timeRemaining === null || settings.timerSeconds === null) return '';
+    const percent = timeRemaining / settings.timerSeconds;
+    if (percent > 0.66) return 'bg-success';
+    if (percent > 0.33) return 'bg-warning';
+    return 'bg-destructive';
+  };
+  
+  // Timer percentage for bar width
+  const timerPercent = 
+    timeRemaining !== null && settings.timerSeconds 
+      ? (timeRemaining / settings.timerSeconds) * 100 
+      : 100;
   
   return (
     <div className="min-h-screen p-4 flex flex-col">
@@ -114,6 +206,34 @@ export const MathGame = ({ settings, points, onAddPoints, onBack }: MathGameProp
         </Button>
         <PointsDisplay points={points} animate={feedback === 'correct'} />
       </div>
+      
+      {/* Timer Bar */}
+      {settings.timerSeconds !== null && (
+        <div className="mb-4 max-w-md mx-auto w-full">
+          <div className="flex items-center gap-2 mb-2">
+            <Clock className="w-5 h-5 text-muted-foreground" />
+            <span className="font-bold text-lg">{timeRemaining}s</span>
+            {timeRemaining !== null && timeRemaining > settings.timerSeconds * 0.66 && (
+              <span className="text-xs bg-success/20 text-success px-2 py-0.5 rounded-full">+3 ⭐</span>
+            )}
+            {timeRemaining !== null && timeRemaining <= settings.timerSeconds * 0.66 && timeRemaining > settings.timerSeconds * 0.33 && (
+              <span className="text-xs bg-warning/20 text-warning px-2 py-0.5 rounded-full">+2 ⭐</span>
+            )}
+            {timeRemaining !== null && timeRemaining <= settings.timerSeconds * 0.33 && timeRemaining > 0 && (
+              <span className="text-xs bg-destructive/20 text-destructive px-2 py-0.5 rounded-full">+1 ⭐</span>
+            )}
+            {timeRemaining === 0 && (
+              <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">+1 ⭐</span>
+            )}
+          </div>
+          <div className="h-3 bg-muted rounded-full overflow-hidden">
+            <div 
+              className={cn("h-full transition-all duration-1000 ease-linear", getTimerColor())}
+              style={{ width: `${timerPercent}%` }}
+            />
+          </div>
+        </div>
+      )}
       
       {/* Stats */}
       <div className="flex justify-center gap-6 mb-8">
@@ -150,7 +270,7 @@ export const MathGame = ({ settings, points, onAddPoints, onBack }: MathGameProp
           <div className="flex items-center justify-center gap-2 text-2xl font-bold">
             {feedback === 'correct' ? (
               <>
-                <Check className="w-8 h-8" /> Great job! +{1 + Math.floor((streak - 1) / 3)} ⭐
+                <Check className="w-8 h-8" /> Great job! +{lastPoints} ⭐
               </>
             ) : (
               <>

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useGameState } from '@/hooks/useGameState';
+import { useSounds } from '@/hooks/useSounds';
 import { HomeScreen } from '@/components/HomeScreen';
 import { MathGame } from '@/components/MathGame';
 import { CardShop } from '@/components/CardShop';
@@ -14,6 +15,7 @@ const Index = () => {
     points,
     collectedCards,
     settings,
+    isLoading,
     addPoints,
     spendPoints,
     collectCard,
@@ -21,13 +23,40 @@ const Index = () => {
     resetProgress,
   } = useGameState();
 
+  const {
+    playAmbient,
+    stopAmbient,
+    playSuccess,
+    playMistake,
+    soundSettings,
+    updateSoundSettings,
+  } = useSounds();
+
+  // Start/stop ambient music based on screen
+  useEffect(() => {
+    if (currentScreen === 'game') {
+      playAmbient();
+    } else {
+      stopAmbient();
+    }
+  }, [currentScreen, playAmbient, stopAmbient]);
+
   const handleBuyCard = (cardId: string, cost: number): boolean => {
     if (spendPoints(cost)) {
       collectCard(cardId);
+      playSuccess();
       return true;
     }
     return false;
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-bounce text-4xl">🎮</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
@@ -45,6 +74,8 @@ const Index = () => {
           points={points}
           onAddPoints={addPoints}
           onBack={() => setCurrentScreen('home')}
+          onPlaySuccess={playSuccess}
+          onPlayMistake={playMistake}
         />
       )}
       
@@ -67,7 +98,9 @@ const Index = () => {
       {currentScreen === 'settings' && (
         <ParentSettings
           settings={settings}
+          soundSettings={soundSettings}
           onUpdateSettings={updateSettings}
+          onUpdateSoundSettings={updateSoundSettings}
           onResetProgress={resetProgress}
           onBack={() => setCurrentScreen('home')}
         />

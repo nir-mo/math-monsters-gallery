@@ -1,19 +1,39 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { GameSettings, Operation } from '@/hooks/useGameState';
-import { ArrowLeft, Settings, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, Settings, AlertTriangle, Clock, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+interface SoundSettings {
+  musicEnabled: boolean;
+  sfxEnabled: boolean;
+  musicVolume: number;
+  sfxVolume: number;
+}
 
 interface ParentSettingsProps {
   settings: GameSettings;
+  soundSettings: SoundSettings;
   onUpdateSettings: (settings: Partial<GameSettings>) => void;
+  onUpdateSoundSettings: (settings: Partial<SoundSettings>) => void;
   onResetProgress: () => void;
   onBack: () => void;
 }
 
+const TIMER_OPTIONS = [
+  { value: null, label: 'No Timer' },
+  { value: 30, label: '30 seconds' },
+  { value: 45, label: '45 seconds' },
+  { value: 60, label: '60 seconds' },
+  { value: 90, label: '90 seconds' },
+  { value: 120, label: '2 minutes' },
+];
+
 export const ParentSettings = ({ 
   settings, 
-  onUpdateSettings, 
+  soundSettings,
+  onUpdateSettings,
+  onUpdateSoundSettings,
   onResetProgress,
   onBack 
 }: ParentSettingsProps) => {
@@ -48,7 +68,7 @@ export const ParentSettings = ({
   
   const updateDivideRange = (index: 0 | 1, value: number) => {
     const newRange: [number, number] = [...(settings.divideRange || [1, 5])] as [number, number];
-    newRange[index] = Math.max(1, value); // Divisor must be at least 1
+    newRange[index] = Math.max(1, value);
     if (newRange[0] <= newRange[1]) {
       onUpdateSettings({ divideRange: newRange });
     }
@@ -94,6 +114,109 @@ export const ParentSettings = ({
                 {op === 'division' && '÷ Division'}
               </Button>
             ))}
+          </div>
+        </section>
+        
+        {/* Timer Settings */}
+        <section className="bg-card rounded-2xl p-6 shadow-card">
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+            <Clock className="w-5 h-5" />
+            Timer Settings
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Set a time limit per question. Faster answers earn more points!
+          </p>
+          
+          <div className="space-y-3">
+            {TIMER_OPTIONS.map(option => (
+              <button
+                key={option.label}
+                onClick={() => onUpdateSettings({ timerSeconds: option.value })}
+                className={cn(
+                  "w-full p-3 rounded-xl text-left transition-all",
+                  settings.timerSeconds === option.value
+                    ? "bg-primary text-primary-foreground ring-2 ring-primary"
+                    : "bg-muted hover:bg-muted/80"
+                )}
+              >
+                <span className="font-medium">{option.label}</span>
+                {option.value && (
+                  <span className="text-sm opacity-75 ml-2">
+                    (Quick: +3⭐, Medium: +2⭐, Slow: +1⭐)
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </section>
+        
+        {/* Sound Settings */}
+        <section className="bg-card rounded-2xl p-6 shadow-card">
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+            {soundSettings.musicEnabled || soundSettings.sfxEnabled ? (
+              <Volume2 className="w-5 h-5" />
+            ) : (
+              <VolumeX className="w-5 h-5" />
+            )}
+            Sound Settings
+          </h2>
+          
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="font-medium">Background Music</span>
+              <Button
+                variant={soundSettings.musicEnabled ? "default" : "outline"}
+                size="sm"
+                onClick={() => onUpdateSoundSettings({ musicEnabled: !soundSettings.musicEnabled })}
+              >
+                {soundSettings.musicEnabled ? 'On' : 'Off'}
+              </Button>
+            </div>
+            
+            {soundSettings.musicEnabled && (
+              <div>
+                <label className="text-sm text-muted-foreground mb-2 block">
+                  Music Volume: {Math.round(soundSettings.musicVolume * 100)}%
+                </label>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.1"
+                  value={soundSettings.musicVolume}
+                  onChange={(e) => onUpdateSoundSettings({ musicVolume: parseFloat(e.target.value) })}
+                  className="w-full"
+                />
+              </div>
+            )}
+            
+            <div className="flex items-center justify-between">
+              <span className="font-medium">Sound Effects</span>
+              <Button
+                variant={soundSettings.sfxEnabled ? "default" : "outline"}
+                size="sm"
+                onClick={() => onUpdateSoundSettings({ sfxEnabled: !soundSettings.sfxEnabled })}
+              >
+                {soundSettings.sfxEnabled ? 'On' : 'Off'}
+              </Button>
+            </div>
+            
+            {soundSettings.sfxEnabled && (
+              <div>
+                <label className="text-sm text-muted-foreground mb-2 block">
+                  Effects Volume: {Math.round(soundSettings.sfxVolume * 100)}%
+                </label>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.1"
+                  value={soundSettings.sfxVolume}
+                  onChange={(e) => onUpdateSoundSettings({ sfxVolume: parseFloat(e.target.value) })}
+                  className="w-full"
+                />
+              </div>
+            )}
           </div>
         </section>
         
