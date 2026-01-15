@@ -34,12 +34,10 @@ const Index = () => {
 
   // Start/stop ambient music based on screen
   useEffect(() => {
-    if (currentScreen === 'game') {
-      playAmbient();
-    } else {
+    if (currentScreen !== 'game') {
       stopAmbient();
     }
-  }, [currentScreen, playAmbient, stopAmbient]);
+  }, [currentScreen, stopAmbient]);
 
   const handleBuyCard = (cardId: string, cost: number): boolean => {
     if (spendPoints(cost)) {
@@ -65,6 +63,7 @@ const Index = () => {
           points={points}
           collectedCards={collectedCards}
           onNavigate={setCurrentScreen}
+          onPlayAmbient={playAmbient}
         />
       )}
       
@@ -76,7 +75,6 @@ const Index = () => {
           onBack={() => setCurrentScreen('home')}
           onPlaySuccess={playSuccess}
           onPlayMistake={playMistake}
-          onStartAmbient={playAmbient}
         />
       )}
       
