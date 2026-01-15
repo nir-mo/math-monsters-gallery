@@ -1,12 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { 
+  DatabaseAdapter, 
+  GameData, 
+  defaultGameData,
+  createDatabaseAdapter,
+  AdapterType 
+} from '@/lib/database';
 
 export type Operation = 'addition' | 'subtraction' | 'multiplication' | 'division';
 
 export interface GameSettings {
   operations: Operation[];
-  addSubRange: [number, number]; // min and max for addition/subtraction
-  multiplyRange: [number, number]; // min and max for multiplication
-  divideRange: [number, number]; // min and max for division divisor
+  addSubRange: [number, number];
+  multiplyRange: [number, number];
+  divideRange: [number, number];
+  timerSeconds: number | null; // null = no timer, otherwise seconds per question
 }
 
 export interface GameState {
@@ -15,84 +23,130 @@ export interface GameState {
   settings: GameSettings;
 }
 
-const defaultSettings: GameSettings = {
-  operations: ['addition'],
-  addSubRange: [0, 10],
-  multiplyRange: [0, 5],
-  divideRange: [1, 5],
-};
-
-const STORAGE_KEY = 'math-creatures-game-state';
+// Configure which adapter to use
+const ADAPTER_TYPE: AdapterType = 'localStorage'; // Change to 'googleSheets' when ready
 
 export const useGameState = () => {
-  const [state, setState] = useState<GameState>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return {
-          points: 0,
-          collectedCards: [],
-          settings: defaultSettings,
-        };
-      }
-    }
-    return {
-      points: 0,
-      collectedCards: [],
-      settings: defaultSettings,
-    };
+  const [adapter] = useState<DatabaseAdapter>(() => 
+    createDatabaseAdapter({ type: ADAPTER_TYPE })
+  );
+  const [isLoading, setIsLoading] = useState(true);
+  const [state, setState] = useState<GameState>({
+    points: defaultGameData.points,
+    collectedCards: defaultGameData.collectedCards,
+    settings: defaultGameData.settings,
   });
 
+  // Initialize adapter and load data
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }, [state]);
+    const initAdapter = async () => {
+      await adapter.init();
+      const data = await adapter.getData();
+      if (data) {
+        setState({
+          points: data.points,
+          collectedCards: data.collectedCards,
+          settings: data.settings,
+        });
+      }
+      setIsLoading(false);
+    };
+    initAdapter();
+  }, [adapter]);
 
-  const addPoints = (amount: number) => {
-    setState(prev => ({ ...prev, points: prev.points + amount }));
-  };
+  // Save state changes
+  const saveState = useCallback(async (newState: GameState) => {
+    setState(newState);
+    await adapter.saveData({
+      points: newState.points,
+      collectedCards: newState.collectedCards,
+      settings: newState.settings,
+    });
+  }, [adapter]);
 
-  const spendPoints = (amount: number): boolean => {
+  const addPoints = useCallback((amount: number) => {
+    setState(prev => {
+      const newState = { ...prev, points: prev.points + amount };
+      adapter.saveData({
+        points: newState.points,
+        collectedCards: newState.collectedCards,
+        settings: newState.settings,
+      });
+      return newState;
+    });
+  }, [adapter]);
+
+  const spendPoints = useCallback((amount: number): boolean => {
     if (state.points >= amount) {
-      setState(prev => ({ ...prev, points: prev.points - amount }));
+      setState(prev => {
+        const newState = { ...prev, points: prev.points - amount };
+        adapter.saveData({
+          points: newState.points,
+          collectedCards: newState.collectedCards,
+          settings: newState.settings,
+        });
+        return newState;
+      });
       return true;
     }
     return false;
-  };
+  }, [state.points, adapter]);
 
-  const collectCard = (cardId: string) => {
+  const collectCard = useCallback((cardId: string) => {
     if (!state.collectedCards.includes(cardId)) {
-      setState(prev => ({
-        ...prev,
-        collectedCards: [...prev.collectedCards, cardId],
-      }));
+      setState(prev => {
+        const newState = {
+          ...prev,
+          collectedCards: [...prev.collectedCards, cardId],
+        };
+        adapter.saveData({
+          points: newState.points,
+          collectedCards: newState.collectedCards,
+          settings: newState.settings,
+        });
+        return newState;
+      });
     }
-  };
+  }, [state.collectedCards, adapter]);
 
-  const hasCard = (cardId: string): boolean => {
+  const hasCard = useCallback((cardId: string): boolean => {
     return state.collectedCards.includes(cardId);
-  };
+  }, [state.collectedCards]);
 
-  const updateSettings = (newSettings: Partial<GameSettings>) => {
-    setState(prev => ({
-      ...prev,
-      settings: { ...prev.settings, ...newSettings },
-    }));
-  };
+  const updateSettings = useCallback((newSettings: Partial<GameSettings>) => {
+    setState(prev => {
+      const newState = {
+        ...prev,
+        settings: { ...prev.settings, ...newSettings },
+      };
+      adapter.saveData({
+        points: newState.points,
+        collectedCards: newState.collectedCards,
+        settings: newState.settings,
+      });
+      return newState;
+    });
+  }, [adapter]);
 
-  const resetProgress = () => {
-    setState({
+  const resetProgress = useCallback(async () => {
+    const newState = {
+      points: 0,
+      collectedCards: [],
+      settings: state.settings,
+    };
+    setState(newState);
+    await adapter.reset({
       points: 0,
       collectedCards: [],
       settings: state.settings,
     });
-  };
+  }, [state.settings, adapter]);
 
   return {
     points: state.points,
     collectedCards: state.collectedCards,
     settings: state.settings,
+    isLoading,
     addPoints,
     spendPoints,
     collectCard,
