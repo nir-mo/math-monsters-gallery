@@ -76,6 +76,7 @@ const Index = () => {
           onBack={() => setCurrentScreen('home')}
           onPlaySuccess={playSuccess}
           onPlayMistake={playMistake}
+          onStartAmbient={playAmbient}
         />
       )}
       
