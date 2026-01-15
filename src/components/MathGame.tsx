@@ -100,6 +100,10 @@ const calculatePoints = (
   }
 };
 
+interface MathGamePropsExtended extends MathGameProps {
+  onStartAmbient?: () => void;
+}
+
 export const MathGame = ({ 
   settings, 
   points, 
@@ -107,7 +111,8 @@ export const MathGame = ({
   onBack,
   onPlaySuccess,
   onPlayMistake,
-}: MathGameProps) => {
+  onStartAmbient,
+}: MathGamePropsExtended) => {
   const [problem, setProblem] = useState<Problem>(() => generateProblem(settings));
   const [options, setOptions] = useState<number[]>(() => generateOptions(problem.answer));
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
@@ -116,6 +121,7 @@ export const MathGame = ({
   const [totalCorrect, setTotalCorrect] = useState(0);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(settings.timerSeconds);
   const [lastPoints, setLastPoints] = useState(0);
+  const [hasInteracted, setHasInteracted] = useState(false);
   
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(Date.now());
@@ -155,6 +161,12 @@ export const MathGame = ({
   const handleAnswer = (answer: number) => {
     if (feedback !== null) return;
     
+    // Start ambient music on first interaction (browser requires user gesture)
+    if (!hasInteracted) {
+      setHasInteracted(true);
+      onStartAmbient?.();
+    }
+    
     setSelectedAnswer(answer);
     
     // Stop timer
@@ -182,20 +194,22 @@ export const MathGame = ({
     }
   };
   
-  // Timer bar color
+  // Timer bar color - always show destructive when low or zero
   const getTimerColor = () => {
-    if (timeRemaining === null || settings.timerSeconds === null) return '';
+    if (timeRemaining === null || settings.timerSeconds === null) return 'bg-success';
+    if (timeRemaining <= 0) return 'bg-destructive';
     const percent = timeRemaining / settings.timerSeconds;
     if (percent > 0.66) return 'bg-success';
     if (percent > 0.33) return 'bg-warning';
     return 'bg-destructive';
   };
   
-  // Timer percentage for bar width
+  // Timer percentage for bar width - minimum 3% so it's always visible
   const timerPercent = 
     timeRemaining !== null && settings.timerSeconds 
-      ? (timeRemaining / settings.timerSeconds) * 100 
+      ? Math.max(3, (timeRemaining / settings.timerSeconds) * 100)
       : 100;
+  
   
   return (
     <div className="min-h-screen p-4 flex flex-col">
