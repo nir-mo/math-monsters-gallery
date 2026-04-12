@@ -23,12 +23,21 @@ interface Problem {
 }
 
 const generateProblem = (settings: GameSettings): Problem => {
-  const { operations, addSubRange, multiplyRange, divideRange } = settings;
+  const { operations, addSubRange, multiplyRange, divideRange, powerOfTwoMaxExponent } = settings;
+
+  // Use operations directly (powerOfTwo is now part of the operations array)
   const operation = operations[Math.floor(Math.random() * operations.length)];
-  
+
   let num1: number, num2: number, answer: number, display: string;
-  
-  if (operation === 'multiplication') {
+
+  if (operation === 'powerOfTwo') {
+    // Generate a squared problem: n² = ?
+    const maxBase = powerOfTwoMaxExponent || 10;
+    num1 = Math.floor(Math.random() * maxBase) + 1; // base from 1 to maxBase
+    num2 = 2; // always squaring
+    answer = num1 * num1;
+    display = `${num1}²`; // Will be rendered with superscript in UI
+  } else if (operation === 'multiplication') {
     num1 = Math.floor(Math.random() * (multiplyRange[1] - multiplyRange[0] + 1)) + multiplyRange[0];
     num2 = Math.floor(Math.random() * (multiplyRange[1] - multiplyRange[0] + 1)) + multiplyRange[0];
     answer = num1 * num2;
@@ -50,21 +59,43 @@ const generateProblem = (settings: GameSettings): Problem => {
     answer = num1 - num2;
     display = `${num1} − ${num2}`;
   }
-  
+
   return { num1, num2, operation, answer, display };
 };
 
-const generateOptions = (correctAnswer: number): number[] => {
+const generateOptions = (correctAnswer: number, operation?: Operation): number[] => {
   const options = new Set<number>([correctAnswer]);
-  
-  while (options.size < 4) {
-    const offset = Math.floor(Math.random() * 10) - 5;
-    const wrongAnswer = Math.max(0, correctAnswer + offset);
-    if (wrongAnswer !== correctAnswer) {
-      options.add(wrongAnswer);
+
+  if (operation === 'powerOfTwo') {
+    // For squared numbers, use nearby squares as wrong answers
+    const squares = [1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144];
+    const shuffledSquares = squares
+      .filter(s => s !== correctAnswer)
+      .sort(() => Math.random() - 0.5);
+
+    for (const square of shuffledSquares) {
+      if (options.size >= 4) break;
+      options.add(square);
+    }
+
+    // If still need more options, add some close numbers
+    while (options.size < 4) {
+      const offset = Math.floor(Math.random() * 10) - 5;
+      const wrongAnswer = Math.max(1, correctAnswer + offset);
+      if (wrongAnswer !== correctAnswer) {
+        options.add(wrongAnswer);
+      }
+    }
+  } else {
+    while (options.size < 4) {
+      const offset = Math.floor(Math.random() * 10) - 5;
+      const wrongAnswer = Math.max(0, correctAnswer + offset);
+      if (wrongAnswer !== correctAnswer) {
+        options.add(wrongAnswer);
+      }
     }
   }
-  
+
   return Array.from(options).sort(() => Math.random() - 0.5);
 };
 
@@ -111,7 +142,7 @@ export const MathGame = ({
   onPlayMistake,
 }: MathGameProps) => {
   const [problem, setProblem] = useState<Problem>(() => generateProblem(settings));
-  const [options, setOptions] = useState<number[]>(() => generateOptions(problem.answer));
+  const [options, setOptions] = useState<number[]>(() => generateOptions(problem.answer, problem.operation));
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
   const [streak, setStreak] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -147,7 +178,7 @@ export const MathGame = ({
   const nextProblem = useCallback(() => {
     const newProblem = generateProblem(settings);
     setProblem(newProblem);
-    setOptions(generateOptions(newProblem.answer));
+    setOptions(generateOptions(newProblem.answer, newProblem.operation));
     setFeedback(null);
     setSelectedAnswer(null);
     setTimeRemaining(settings.timerSeconds);
@@ -260,7 +291,13 @@ export const MathGame = ({
         feedback === 'wrong' && "animate-shake ring-4 ring-destructive"
       )}>
         <div className="text-center">
-          <div className="text-6xl font-black mb-4">{problem.display}</div>
+          {problem.operation === 'powerOfTwo' ? (
+            <div className="text-6xl font-black mb-4">
+              {problem.num1}<sup className="text-4xl">2</sup>
+            </div>
+          ) : (
+            <div className="text-6xl font-black mb-4">{problem.display}</div>
+          )}
           <div className="text-4xl font-bold text-muted-foreground">= ?</div>
         </div>
       </div>

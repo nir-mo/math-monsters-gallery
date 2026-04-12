@@ -268,4 +268,37 @@
   .animate-shake {
     animation: shake 0.5s ease-in-out;
   }
+
+  /* Team Rocket Exclusive Card Styling */
+  .card-team-rocket {
+    border-color: hsl(270, 60%, 25%);
+    background: linear-gradient(135deg, hsl(270, 30%, 15%) 0%, hsl(280, 40%, 20%) 100%);
+    box-shadow: 0 0 20px hsl(270, 70%, 40% / 0.4);
+  }
+
+  .card-team-rocket::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      hsl(270, 50%, 30% / 0.1) 10px,
+      hsl(270, 50%, 30% / 0.1) 20px
+    );
+    pointer-events: none;
+  }
+
+  .badge-team-rocket {
+    background: linear-gradient(135deg, hsl(0, 70%, 50%) 0%, hsl(350, 80%, 40%) 100%);
+    color: white;
+    font-weight: 900;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 2px 8px hsl(0, 70%, 30% / 0.5);
+  }
+
+  .border-team-rocket {
+    border-image: linear-gradient(135deg, hsl(270, 60%, 40%), hsl(280, 70%, 30%)) 1;
+  }
 }

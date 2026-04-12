@@ -6,20 +6,29 @@ import { MathGame } from '@/components/MathGame';
 import { CardShop } from '@/components/CardShop';
 import { CardCollection } from '@/components/CardCollection';
 import { ParentSettings } from '@/components/ParentSettings';
+import { TeamRocketOpponentSelect } from '@/components/TeamRocketOpponentSelect';
+import { TeamRocketBattle } from '@/components/TeamRocketBattle';
+import { TeamRocketMember } from '@/data/teamRocket';
 
-type Screen = 'home' | 'game' | 'shop' | 'collection' | 'settings';
+type Screen = 'home' | 'game' | 'shop' | 'collection' | 'settings' | 'battleSelect' | 'battle';
 
 const Index = () => {
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
+  const [selectedOpponent, setSelectedOpponent] = useState<TeamRocketMember | null>(null);
   const {
     points,
+    teamRocketPoints,
     collectedCards,
     settings,
+    defeatedRocketMembers,
     isLoading,
     addPoints,
     spendPoints,
+    addTRPoints,
+    spendTRPoints,
     collectCard,
     updateSettings,
+    defeatRocketMember,
     resetProgress,
   } = useGameState();
 
@@ -34,7 +43,9 @@ const Index = () => {
 
   // Start/stop ambient music based on screen
   useEffect(() => {
-    if (currentScreen !== 'game') {
+    if (currentScreen === 'game' || currentScreen === 'battle') {
+      playAmbient();
+    } else {
       stopAmbient();
     }
   }, [currentScreen, stopAmbient]);
@@ -46,6 +57,35 @@ const Index = () => {
       return true;
     }
     return false;
+  };
+
+  const handleSelectOpponent = (opponent: TeamRocketMember) => {
+    setSelectedOpponent(opponent);
+    setCurrentScreen('battle');
+  };
+
+  const handleBattleVictory = () => {
+    if (selectedOpponent) {
+      defeatRocketMember(selectedOpponent.id);
+      addTRPoints(selectedOpponent.rewardPoints); // Use TR points instead of regular points
+      playSuccess();
+    }
+    setSelectedOpponent(null);
+    setCurrentScreen('battleSelect');
+  };
+
+  const handleBuyTRCard = (cardId: string, cost: number): boolean => {
+    if (spendTRPoints(cost)) {
+      collectCard(cardId);
+      playSuccess();
+      return true;
+    }
+    return false;
+  };
+
+  const handleBattleDefeat = () => {
+    setSelectedOpponent(null);
+    setCurrentScreen('battleSelect');
   };
 
   if (isLoading) {
@@ -81,8 +121,11 @@ const Index = () => {
       {currentScreen === 'shop' && (
         <CardShop
           points={points}
+          teamRocketPoints={teamRocketPoints}
           collectedCards={collectedCards}
+          defeatedRocketMembers={defeatedRocketMembers}
           onBuyCard={handleBuyCard}
+          onBuyTRCard={handleBuyTRCard}
           onBack={() => setCurrentScreen('home')}
         />
       )}
@@ -102,6 +145,31 @@ const Index = () => {
           onUpdateSoundSettings={updateSoundSettings}
           onResetProgress={resetProgress}
           onBack={() => setCurrentScreen('home')}
+        />
+      )}
+
+      {currentScreen === 'battleSelect' && (
+        <TeamRocketOpponentSelect
+          points={points}
+          teamRocketPoints={teamRocketPoints}
+          defeatedRocketMembers={defeatedRocketMembers}
+          onSelectOpponent={handleSelectOpponent}
+          onBack={() => setCurrentScreen('home')}
+        />
+      )}
+
+      {currentScreen === 'battle' && selectedOpponent && (
+        <TeamRocketBattle
+          opponent={selectedOpponent}
+          collectedCards={collectedCards}
+          onVictory={handleBattleVictory}
+          onDefeat={handleBattleDefeat}
+          onBack={() => {
+            setSelectedOpponent(null);
+            setCurrentScreen('battleSelect');
+          }}
+          onPlaySuccess={playSuccess}
+          onPlayMistake={playMistake}
         />
       )}
     </div>

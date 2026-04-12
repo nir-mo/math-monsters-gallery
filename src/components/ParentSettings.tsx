@@ -99,9 +99,9 @@ export const ParentSettings = ({
           <p className="text-sm text-muted-foreground mb-4">
             Choose which operations to include in the game.
           </p>
-          
+
           <div className="flex flex-wrap gap-3">
-            {(['addition', 'subtraction', 'multiplication', 'division'] as Operation[]).map(op => (
+            {(['addition', 'subtraction', 'multiplication', 'division', 'powerOfTwo'] as Operation[]).map(op => (
               <Button
                 key={op}
                 variant={settings.operations.includes(op) ? "default" : "outline"}
@@ -112,10 +112,41 @@ export const ParentSettings = ({
                 {op === 'subtraction' && '− Subtraction'}
                 {op === 'multiplication' && '× Multiplication'}
                 {op === 'division' && '÷ Division'}
+                {op === 'powerOfTwo' && 'n² Squared'}
               </Button>
             ))}
           </div>
+
         </section>
+
+        {/* Squared Range */}
+        {settings.operations.includes('powerOfTwo') && (
+          <section className="bg-card rounded-2xl p-6 shadow-card">
+            <h2 className="text-xl font-bold mb-4">Squared (n²) Range</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              Numbers will be between 1 and {settings.powerOfTwoMaxExponent}.
+            </p>
+
+            <div className="flex items-center gap-4">
+              <div className="flex-1">
+                <label className="text-sm font-medium mb-1 block">Max</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={12}
+                  value={settings.powerOfTwoMaxExponent}
+                  onChange={(e) => onUpdateSettings({ powerOfTwoMaxExponent: Math.max(1, Math.min(12, parseInt(e.target.value) || 1)) })}
+                  className="w-full h-12 rounded-xl border-2 border-input bg-background px-4 text-lg font-bold text-center"
+                />
+              </div>
+              <div className="text-center mt-6">
+                <span className="text-muted-foreground">
+                  {settings.powerOfTwoMaxExponent}² = {settings.powerOfTwoMaxExponent * settings.powerOfTwoMaxExponent}
+                </span>
+              </div>
+            </div>
+          </section>
+        )}
         
         {/* Timer Settings */}
         <section className="bg-card rounded-2xl p-6 shadow-card">

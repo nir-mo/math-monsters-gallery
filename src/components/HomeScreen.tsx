@@ -1,12 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { PointsDisplay } from '@/components/PointsDisplay';
 import { creatures } from '@/data/creatures';
-import { Calculator, ShoppingBag, BookOpen, Settings, Star, Trophy } from 'lucide-react';
+import { Calculator, ShoppingBag, BookOpen, Settings, Star, Trophy, Swords } from 'lucide-react';
 
 interface HomeScreenProps {
   points: number;
   collectedCards: string[];
-  onNavigate: (screen: 'game' | 'shop' | 'collection' | 'settings') => void;
+  onNavigate: (screen: 'game' | 'shop' | 'collection' | 'settings' | 'battleSelect') => void;
   onPlayAmbient: () => void;
 }
 
@@ -48,9 +48,9 @@ export const HomeScreen = ({ points, collectedCards, onNavigate, onPlayAmbient }
       
       {/* Main Actions */}
       <div className="flex-1 flex flex-col gap-4 max-w-md mx-auto w-full">
-        <Button 
-          variant="game" 
-          size="xl" 
+        <Button
+          variant="game"
+          size="xl"
           className="w-full"
           onClick={() => {
             onPlayAmbient();
@@ -60,10 +60,20 @@ export const HomeScreen = ({ points, collectedCards, onNavigate, onPlayAmbient }
           <Calculator className="w-7 h-7" />
           Play Math Game
         </Button>
-        
-        <Button 
-          variant="secondary" 
-          size="lg" 
+
+        <Button
+          variant="default"
+          size="lg"
+          className="w-full bg-gradient-to-r from-purple-600 to-purple-800 hover:from-purple-700 hover:to-purple-900 text-white"
+          onClick={() => onNavigate('battleSelect')}
+        >
+          <Swords className="w-6 h-6" />
+          Team Rocket Battles
+        </Button>
+
+        <Button
+          variant="secondary"
+          size="lg"
           className="w-full"
           onClick={() => onNavigate('shop')}
         >

@@ -2,16 +2,23 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CreatureCard } from '@/components/CreatureCard';
 import { PointsDisplay } from '@/components/PointsDisplay';
-import { creatures, Creature, Rarity } from '@/data/creatures';
+import { creatures, Creature, Rarity, TeamRocketMemberId } from '@/data/creatures';
+import { getTeamRocketMember } from '@/data/teamRocket';
+import { DefeatedRocketMembers } from '@/hooks/useGameState';
 import { ArrowLeft, ShoppingBag, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface CardShopProps {
   points: number;
+  teamRocketPoints: number;
   collectedCards: string[];
+  defeatedRocketMembers: DefeatedRocketMembers;
   onBuyCard: (cardId: string, cost: number) => boolean;
+  onBuyTRCard: (cardId: string, cost: number) => boolean;
   onBack: () => void;
 }
+
+type ShopFilter = 'all' | 'regular' | 'teamRocket';
 
 const rarityFilters: { label: string; value: Rarity | 'all' }[] = [
   { label: 'All', value: 'all' },
@@ -22,18 +29,53 @@ const rarityFilters: { label: string; value: Rarity | 'all' }[] = [
   { label: 'Legendary', value: 'legendary' },
 ];
 
-export const CardShop = ({ points, collectedCards, onBuyCard, onBack }: CardShopProps) => {
+const shopFilters: { label: string; value: ShopFilter }[] = [
+  { label: 'All', value: 'all' },
+  { label: 'Regular', value: 'regular' },
+  { label: 'Team Rocket', value: 'teamRocket' },
+];
+
+// Get Team Rocket member name for display
+const getMemberName = (memberId: TeamRocketMemberId): string => {
+  const member = getTeamRocketMember(memberId);
+  return member?.name || memberId;
+};
+
+export const CardShop = ({ points, teamRocketPoints, collectedCards, defeatedRocketMembers, onBuyCard, onBuyTRCard, onBack }: CardShopProps) => {
   const [selectedRarity, setSelectedRarity] = useState<Rarity | 'all'>('all');
+  const [selectedShopFilter, setSelectedShopFilter] = useState<ShopFilter>('all');
   const [purchasedCard, setPurchasedCard] = useState<Creature | null>(null);
-  
-  const filteredCreatures = creatures.filter(
-    c => selectedRarity === 'all' || c.rarity === selectedRarity
-  );
-  
+
+  // Check if a creature is locked due to Team Rocket requirement
+  const isTeamRocketLocked = (creature: Creature): boolean => {
+    if (!creature.unlockedBy) return false;
+    if (!defeatedRocketMembers) return true; // Safety check
+    return !defeatedRocketMembers[creature.unlockedBy];
+  };
+
+  const filteredCreatures = creatures.filter(c => {
+    // Rarity filter
+    if (selectedRarity !== 'all' && c.rarity !== selectedRarity) return false;
+
+    // Shop type filter
+    const isTeamRocket = c.isTeamRocket || c.unlockedBy;
+    if (selectedShopFilter === 'regular' && isTeamRocket) return false;
+    if (selectedShopFilter === 'teamRocket' && !isTeamRocket) return false;
+
+    return true;
+  });
+
+  const isTeamRocketCreature = (creature: Creature): boolean => {
+    return !!(creature.isTeamRocket || creature.unlockedBy);
+  };
+
   const handleBuy = (creature: Creature) => {
     if (collectedCards.includes(creature.id)) return;
-    
-    const success = onBuyCard(creature.id, creature.cost);
+    if (isTeamRocketLocked(creature)) return;
+
+    // Use TR points for TR Pokemon, regular points for others
+    const buyFn = isTeamRocketCreature(creature) ? onBuyTRCard : onBuyCard;
+    const success = buyFn(creature.id, creature.cost);
     if (success) {
       setPurchasedCard(creature);
     }
@@ -50,7 +92,12 @@ export const CardShop = ({ points, collectedCards, onBuyCard, onBack }: CardShop
         <Button variant="ghost" size="sm" onClick={onBack}>
           <ArrowLeft className="mr-2" /> Back
         </Button>
-        <PointsDisplay points={points} />
+        <div className="flex items-center gap-3">
+          <PointsDisplay points={points} />
+          <div className="flex items-center gap-1 bg-purple-600 text-white px-3 py-1.5 rounded-full font-bold text-sm">
+            🚀 {teamRocketPoints}
+          </div>
+        </div>
       </div>
       
       {/* Title */}
@@ -62,6 +109,25 @@ export const CardShop = ({ points, collectedCards, onBuyCard, onBack }: CardShop
         <p className="text-muted-foreground mt-1">Spend your stars on new creature cards!</p>
       </div>
       
+      {/* Shop Type Filter */}
+      <div className="flex gap-2 mb-4">
+        {shopFilters.map(filter => (
+          <Button
+            key={filter.value}
+            variant={selectedShopFilter === filter.value ? "default" : "outline"}
+            size="sm"
+            onClick={() => setSelectedShopFilter(filter.value)}
+            className={cn(
+              "whitespace-nowrap",
+              filter.value === 'teamRocket' && selectedShopFilter === filter.value && "bg-purple-600 hover:bg-purple-700"
+            )}
+          >
+            {filter.value === 'teamRocket' && '🚀 '}
+            {filter.label}
+          </Button>
+        ))}
+      </div>
+
       {/* Rarity Filter */}
       <div className="flex gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide">
         {rarityFilters.map(filter => (
@@ -76,26 +142,32 @@ export const CardShop = ({ points, collectedCards, onBuyCard, onBack }: CardShop
           </Button>
         ))}
       </div>
-      
+
       {/* Card Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
         {filteredCreatures.map(creature => {
           const owned = collectedCards.includes(creature.id);
-          const canAfford = points >= creature.cost;
-          
+          const isTR = isTeamRocketCreature(creature);
+          const availablePoints = isTR ? teamRocketPoints : points;
+          const canAfford = availablePoints >= creature.cost;
+          const trLocked = isTeamRocketLocked(creature);
+          const canBuy = !owned && canAfford && !trLocked;
+
           return (
             <div key={creature.id} className="relative">
               <CreatureCard
                 creature={creature}
                 owned={owned}
-                locked={!owned && !canAfford}
+                locked={!owned && !canAfford && !trLocked}
+                teamRocketLocked={trLocked}
+                unlockedByName={creature.unlockedBy ? getMemberName(creature.unlockedBy) : undefined}
                 showPrice={true}
-                onClick={() => !owned && canAfford && handleBuy(creature)}
+                onClick={() => canBuy && handleBuy(creature)}
               />
-              {!owned && canAfford && (
+              {canBuy && (
                 <div className="absolute inset-0 bg-transparent flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
                   <Button variant="accent" size="sm" onClick={() => handleBuy(creature)}>
-                    Buy ⭐{creature.cost}
+                    Buy {isTR ? '🚀' : '⭐'}{creature.cost}
                   </Button>
                 </div>
               )}

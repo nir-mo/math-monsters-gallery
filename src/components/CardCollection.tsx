@@ -10,15 +10,31 @@ interface CardCollectionProps {
   onBack: () => void;
 }
 
+type CollectionFilter = 'all' | 'regular' | 'teamRocket';
+
 export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) => {
   const [selectedCard, setSelectedCard] = useState<Creature | null>(null);
-  
+  const [filter, setFilter] = useState<CollectionFilter>('all');
+
   const ownedCreatures = creatures.filter(c => collectedCards.includes(c.id));
+
+  // Filter by type
+  const filteredOwned = ownedCreatures.filter(c => {
+    const isTeamRocket = c.isTeamRocket || c.unlockedBy;
+    if (filter === 'regular' && isTeamRocket) return false;
+    if (filter === 'teamRocket' && !isTeamRocket) return false;
+    return true;
+  });
+
+  // Count Team Rocket Pokemon
+  const teamRocketOwned = ownedCreatures.filter(c => c.isTeamRocket || c.unlockedBy);
+  const totalTeamRocket = creatures.filter(c => c.isTeamRocket || c.unlockedBy);
+
   const totalCreatures = creatures.length;
   const progressPercent = (ownedCreatures.length / totalCreatures) * 100;
-  
+
   // Group by rarity
-  const byRarity = (rarity: Rarity) => ownedCreatures.filter(c => c.rarity === rarity);
+  const byRarity = (rarity: Rarity) => filteredOwned.filter(c => c.rarity === rarity);
   
   return (
     <div className="min-h-screen p-4 pb-24">
@@ -42,7 +58,7 @@ export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) 
         {/* Progress Bar */}
         <div className="mt-4 max-w-md mx-auto">
           <div className="h-4 bg-muted rounded-full overflow-hidden">
-            <div 
+            <div
               className="h-full bg-gradient-sunny transition-all duration-500"
               style={{ width: `${progressPercent}%` }}
             />
@@ -51,9 +67,42 @@ export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) 
             {Math.round(progressPercent)}% Complete
           </div>
         </div>
+
+        {/* Team Rocket Progress */}
+        {totalTeamRocket.length > 0 && (
+          <div className="mt-3 text-sm text-purple-400">
+            🚀 Team Rocket: {teamRocketOwned.length}/{totalTeamRocket.length} collected
+          </div>
+        )}
       </div>
-      
-      {ownedCreatures.length === 0 ? (
+
+      {/* Filter Buttons */}
+      <div className="flex justify-center gap-2 mb-6">
+        <Button
+          variant={filter === 'all' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setFilter('all')}
+        >
+          All
+        </Button>
+        <Button
+          variant={filter === 'regular' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setFilter('regular')}
+        >
+          Regular
+        </Button>
+        <Button
+          variant={filter === 'teamRocket' ? 'default' : 'outline'}
+          size="sm"
+          onClick={() => setFilter('teamRocket')}
+          className={filter === 'teamRocket' ? 'bg-purple-600 hover:bg-purple-700' : ''}
+        >
+          🚀 Team Rocket
+        </Button>
+      </div>
+
+      {filteredOwned.length === 0 ? (
         <div className="text-center py-12">
           <div className="text-6xl mb-4">📦</div>
           <h2 className="text-xl font-bold mb-2">No cards yet!</h2>
