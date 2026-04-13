@@ -7,10 +7,9 @@ interface HomeScreenProps {
   points: number;
   collectedCards: string[];
   onNavigate: (screen: 'game' | 'shop' | 'collection' | 'settings' | 'battleSelect') => void;
-  onPlayAmbient: () => void;
 }
 
-export const HomeScreen = ({ points, collectedCards, onNavigate, onPlayAmbient }: HomeScreenProps) => {
+export const HomeScreen = ({ points, collectedCards, onNavigate }: HomeScreenProps) => {
   const totalCards = creatures.length;
   const ownedCards = collectedCards.length;
   
@@ -52,10 +51,7 @@ export const HomeScreen = ({ points, collectedCards, onNavigate, onPlayAmbient }
           variant="game"
           size="xl"
           className="w-full"
-          onClick={() => {
-            onPlayAmbient();
-            onNavigate('game');
-          }}
+          onClick={() => onNavigate('game')}
         >
           <Calculator className="w-7 h-7" />
           Play Math Game

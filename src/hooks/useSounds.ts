@@ -18,7 +18,7 @@ interface SoundSettings {
 const SOUND_SETTINGS_KEY = 'math-creatures-sound-settings';
 
 const defaultSoundSettings: SoundSettings = {
-  musicEnabled: true,
+  musicEnabled: false,
   sfxEnabled: true,
   musicVolume: 0.3,
   sfxVolume: 0.5,

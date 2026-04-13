@@ -146,8 +146,11 @@ export const CreatureCard = ({
           )}
 
           {showPrice && !owned && !teamRocketLocked && (
-            <span className="text-sm font-bold text-primary flex items-center gap-1">
-              ⭐ {creature.cost}
+            <span className={cn(
+              "text-sm font-bold flex items-center gap-1",
+              isTeamRocket ? "text-purple-300" : "text-primary"
+            )}>
+              {isTeamRocket ? '🚀' : '⭐'} {creature.cost}
             </span>
           )}
         </div>

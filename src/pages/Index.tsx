@@ -41,13 +41,9 @@ const Index = () => {
     updateSoundSettings,
   } = useSounds();
 
-  // Start/stop ambient music based on screen
+  // Stop ambient music (disabled)
   useEffect(() => {
-    if (currentScreen === 'game' || currentScreen === 'battle') {
-      playAmbient();
-    } else {
-      stopAmbient();
-    }
+    stopAmbient();
   }, [currentScreen, stopAmbient]);
 
   const handleBuyCard = (cardId: string, cost: number): boolean => {
@@ -103,7 +99,6 @@ const Index = () => {
           points={points}
           collectedCards={collectedCards}
           onNavigate={setCurrentScreen}
-          onPlayAmbient={playAmbient}
         />
       )}
       
