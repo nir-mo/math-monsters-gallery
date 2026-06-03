@@ -20,22 +20,14 @@ interface CardShopProps {
 
 type ShopFilter = 'all' | 'regular' | 'teamRocket';
 
-const rarityFilters: { label: string; value: Rarity | 'all' }[] = [
-  { label: 'All', value: 'all' },
-  { label: 'Common', value: 'common' },
-  { label: 'Uncommon', value: 'uncommon' },
-  { label: 'Rare', value: 'rare' },
-  { label: 'Epic', value: 'epic' },
-  { label: 'Legendary', value: 'legendary' },
-];
+const RARITY_LABELS: Record<string, string> = {
+  common: 'Common',
+  uncommon: 'Uncommon',
+  rare: 'Rare',
+  epic: 'Epic',
+  legendary: 'Legendary',
+};
 
-const shopFilters: { label: string; value: ShopFilter }[] = [
-  { label: 'All', value: 'all' },
-  { label: 'Regular', value: 'regular' },
-  { label: 'Team Rocket', value: 'teamRocket' },
-];
-
-// Get Team Rocket member name for display
 const getMemberName = (memberId: TeamRocketMemberId): string => {
   const member = getTeamRocketMember(memberId);
   return member?.name || memberId;
@@ -46,22 +38,32 @@ export const CardShop = ({ points, teamRocketPoints, collectedCards, defeatedRoc
   const [selectedShopFilter, setSelectedShopFilter] = useState<ShopFilter>('all');
   const [purchasedCard, setPurchasedCard] = useState<Creature | null>(null);
 
-  // Check if a creature is locked due to Team Rocket requirement
+  const rarityFilters: { label: string; value: Rarity | 'all' }[] = [
+    { label: 'All', value: 'all' },
+    { label: 'Common', value: 'common' },
+    { label: 'Uncommon', value: 'uncommon' },
+    { label: 'Rare', value: 'rare' },
+    { label: 'Epic', value: 'epic' },
+    { label: 'Legendary', value: 'legendary' },
+  ];
+
+  const shopFilters: { label: string; value: ShopFilter }[] = [
+    { label: 'All', value: 'all' },
+    { label: 'Regular', value: 'regular' },
+    { label: 'Team Rocket', value: 'teamRocket' },
+  ];
+
   const isTeamRocketLocked = (creature: Creature): boolean => {
     if (!creature.unlockedBy) return false;
-    if (!defeatedRocketMembers) return true; // Safety check
+    if (!defeatedRocketMembers) return true;
     return !defeatedRocketMembers[creature.unlockedBy];
   };
 
   const filteredCreatures = creatures.filter(c => {
-    // Rarity filter
     if (selectedRarity !== 'all' && c.rarity !== selectedRarity) return false;
-
-    // Shop type filter
     const isTeamRocket = c.isTeamRocket || c.unlockedBy;
     if (selectedShopFilter === 'regular' && isTeamRocket) return false;
     if (selectedShopFilter === 'teamRocket' && !isTeamRocket) return false;
-
     return true;
   });
 
@@ -72,19 +74,17 @@ export const CardShop = ({ points, teamRocketPoints, collectedCards, defeatedRoc
   const handleBuy = (creature: Creature) => {
     if (collectedCards.includes(creature.id)) return;
     if (isTeamRocketLocked(creature)) return;
-
-    // Use TR points for TR Pokemon, regular points for others
     const buyFn = isTeamRocketCreature(creature) ? onBuyTRCard : onBuyCard;
     const success = buyFn(creature.id, creature.cost);
     if (success) {
       setPurchasedCard(creature);
     }
   };
-  
+
   const closePurchaseModal = () => {
     setPurchasedCard(null);
   };
-  
+
   return (
     <div className="min-h-screen p-4 pb-24">
       {/* Header */}
@@ -99,7 +99,7 @@ export const CardShop = ({ points, teamRocketPoints, collectedCards, defeatedRoc
           </div>
         </div>
       </div>
-      
+
       {/* Title */}
       <div className="text-center mb-6">
         <h1 className="text-3xl font-black flex items-center justify-center gap-2">
@@ -108,7 +108,7 @@ export const CardShop = ({ points, teamRocketPoints, collectedCards, defeatedRoc
         </h1>
         <p className="text-muted-foreground mt-1">Spend your stars on new creature cards!</p>
       </div>
-      
+
       {/* Shop Type Filter */}
       <div className="flex gap-2 mb-4">
         {shopFilters.map(filter => (
@@ -175,25 +175,28 @@ export const CardShop = ({ points, teamRocketPoints, collectedCards, defeatedRoc
           );
         })}
       </div>
-      
+
       {/* Purchase Success Modal */}
       {purchasedCard && (
-        <div className="fixed inset-0 bg-foreground/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-3xl p-6 max-w-sm w-full animate-bounce-in text-center">
+        <div
+          className="fixed inset-0 bg-black/60 flex items-center justify-center p-4"
+          style={{ zIndex: 9999 }}
+        >
+          <div className="bg-card rounded-3xl p-6 max-w-sm w-full animate-bounce-in text-center shadow-2xl">
             <div className="text-4xl mb-4">🎉</div>
             <h2 className="text-2xl font-black mb-2">New Card!</h2>
             <p className="text-muted-foreground mb-4">You got {purchasedCard.name}!</p>
-            
+
             <div className="flex justify-center mb-6">
               <div className="w-40">
                 <CreatureCard creature={purchasedCard} owned />
               </div>
             </div>
-            
+
             <p className="text-sm text-muted-foreground mb-4 italic">
               "{purchasedCard.description}"
             </p>
-            
+
             <Button variant="default" onClick={closePurchaseModal}>
               <Sparkles className="mr-2" /> Awesome!
             </Button>

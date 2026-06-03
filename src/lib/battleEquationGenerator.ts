@@ -89,10 +89,24 @@ export const generateBattleEquation = (config: EquationConfig): BattleEquation =
   // Calculate the result
   const result = calculatePartialResult(terms, ops);
 
-  // Create the full expression string
-  let fullExpression = `${terms[0]}`;
-  for (let i = 0; i < ops.length; i++) {
-    fullExpression += ` ${OPERATION_SYMBOLS[ops[i]]} ${terms[i + 1]}`;
+  // Create the full expression string with parentheses for correct order of operations
+  let fullExpression: string;
+  if (ops.length <= 1) {
+    fullExpression = `${terms[0]}`;
+    for (let i = 0; i < ops.length; i++) {
+      fullExpression += ` ${OPERATION_SYMBOLS[ops[i]]} ${terms[i + 1]}`;
+    }
+  } else {
+    // Wrap in progressive parentheses so display matches left-to-right evaluation
+    // e.g. "5 + 3 × 10" becomes "(5 + 3) × 10"
+    let expr = `${terms[0]}`;
+    for (let i = 0; i < ops.length; i++) {
+      if (i > 0) {
+        expr = `(${expr})`;
+      }
+      expr += ` ${OPERATION_SYMBOLS[ops[i]]} ${terms[i + 1]}`;
+    }
+    fullExpression = expr;
   }
   fullExpression += ` = ${result}`;
 
@@ -114,13 +128,25 @@ export const generateBattleEquation = (config: EquationConfig): BattleEquation =
   // Sort blanks by position for consistent ordering
   blanks.sort((a, b) => a.position - b.position);
 
-  // Create display string with blanks
+  // Create display string with blanks (and parentheses for 3+ terms)
   let display = '';
-  for (let i = 0; i < terms.length; i++) {
-    if (i > 0) {
-      display += ` ${OPERATION_SYMBOLS[ops[i - 1]]} `;
+  if (ops.length <= 1) {
+    for (let i = 0; i < terms.length; i++) {
+      if (i > 0) {
+        display += ` ${OPERATION_SYMBOLS[ops[i - 1]]} `;
+      }
+      display += blankPositions.includes(i) ? '?' : `${terms[i]}`;
     }
-    display += blankPositions.includes(i) ? '?' : `${terms[i]}`;
+  } else {
+    let expr = blankPositions.includes(0) ? '?' : `${terms[0]}`;
+    for (let i = 0; i < ops.length; i++) {
+      if (i > 0) {
+        expr = `(${expr})`;
+      }
+      const termDisplay = blankPositions.includes(i + 1) ? '?' : `${terms[i + 1]}`;
+      expr += ` ${OPERATION_SYMBOLS[ops[i]]} ${termDisplay}`;
+    }
+    display = expr;
   }
   display += ' = ';
   display += blankPositions.includes(terms.length) ? '?' : `${result}`;

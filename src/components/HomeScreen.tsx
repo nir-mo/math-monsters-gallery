@@ -12,14 +12,14 @@ interface HomeScreenProps {
 export const HomeScreen = ({ points, collectedCards, onNavigate }: HomeScreenProps) => {
   const totalCards = creatures.length;
   const ownedCards = collectedCards.length;
-  
+
   return (
     <div className="min-h-screen p-4 flex flex-col">
       {/* Header with points */}
       <div className="flex justify-end mb-4">
         <PointsDisplay points={points} />
       </div>
-      
+
       {/* Logo & Title */}
       <div className="text-center mb-8 mt-4">
         <div className="text-7xl mb-4 animate-float">🎴</div>
@@ -30,7 +30,7 @@ export const HomeScreen = ({ points, collectedCards, onNavigate }: HomeScreenPro
           Solve math problems, collect cards!
         </p>
       </div>
-      
+
       {/* Stats */}
       <div className="flex justify-center gap-6 mb-8">
         <div className="bg-card rounded-2xl p-4 shadow-card text-center min-w-[100px]">
@@ -44,7 +44,7 @@ export const HomeScreen = ({ points, collectedCards, onNavigate }: HomeScreenPro
           <div className="text-xs text-muted-foreground">Cards</div>
         </div>
       </div>
-      
+
       {/* Main Actions */}
       <div className="flex-1 flex flex-col gap-4 max-w-md mx-auto w-full">
         <Button
@@ -76,10 +76,10 @@ export const HomeScreen = ({ points, collectedCards, onNavigate }: HomeScreenPro
           <ShoppingBag className="w-6 h-6" />
           Card Shop
         </Button>
-        
-        <Button 
-          variant="outline" 
-          size="lg" 
+
+        <Button
+          variant="outline"
+          size="lg"
           className="w-full"
           onClick={() => onNavigate('collection')}
         >
@@ -87,11 +87,11 @@ export const HomeScreen = ({ points, collectedCards, onNavigate }: HomeScreenPro
           My Collection ({ownedCards})
         </Button>
       </div>
-      
+
       {/* Settings button */}
       <div className="mt-8 text-center">
-        <Button 
-          variant="ghost" 
+        <Button
+          variant="ghost"
           size="sm"
           onClick={() => onNavigate('settings')}
           className="text-muted-foreground"

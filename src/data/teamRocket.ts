@@ -1,6 +1,6 @@
 import { Operation } from '@/hooks/useGameState';
 
-export type TeamRocketMemberId = 'jessie' | 'james' | 'meowth' | 'giovanni';
+export type TeamRocketMemberId = 'jessie' | 'james' | 'cassidy' | 'meowth' | 'giovanni';
 
 export interface TeamRocketMember {
   id: TeamRocketMemberId;
@@ -15,12 +15,14 @@ export interface TeamRocketMember {
   exclusivePokemonIds: string[];
   catchphrase: string;
   defeatMessage: string;
+  battleType?: 'equation' | 'wordProblem';
 }
 
 // Team Rocket member portraits - using their signature Pokemon
 const TEAM_ROCKET_IMAGES = {
   jessie: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/24.png', // Arbok
   james: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/110.png', // Weezing
+  cassidy: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/354.png', // Banette (Cassidy's tricky/ghostly theme)
   meowth: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png', // Meowth
   giovanni: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/53.png', // Persian
 };
@@ -53,6 +55,21 @@ export const teamRocketMembers: TeamRocketMember[] = [
     exclusivePokemonIds: ['tr-victreebel', 'tr-cacnea', 'tr-cacturne', 'tr-carnivine', 'tr-roserade', 'tr-trevenant', 'tr-ferrothorn', 'tr-dhelmise', 'tr-zarude'],
     catchphrase: "Make it double!",
     defeatMessage: "Looks like we're blasting off again!",
+  },
+  {
+    id: 'cassidy',
+    name: 'Cassidy',
+    title: 'Word Problem Specialist',
+    image: TEAM_ROCKET_IMAGES.cassidy,
+    difficulty: 2,
+    rewardPoints: 50,
+    equationLength: 2,
+    numberRange: [1, 15],
+    operations: ['addition', 'subtraction', 'multiplication'],
+    exclusivePokemonIds: ['tr-banette', 'tr-dialga', 'tr-palkia', 'tr-chandelure', 'tr-mimikyu', 'tr-houndoom', 'tr-absol', 'tr-spiritomb', 'tr-gengar', 'tr-umbreon', 'tr-rayquaza', 'tr-ho-oh', 'tr-dragapult', 'tr-hydreigon', 'tr-necrozma', 'tr-zoroark', 'tr-eternatus', 'tr-giratina', 'tr-lunala'],
+    catchphrase: "!אֲנִי אֶתְפֹּס אֶתְכֶם בְּעֶזְרַת חִידוֹת",
+    defeatMessage: "...לֹא יִיתָּכֵן! פְּתַרְתֶּם אֶת כָּל הַחִידוֹת שֶׁלִּי",
+    battleType: 'wordProblem',
   },
   {
     id: 'meowth',
@@ -89,7 +106,7 @@ export const getTeamRocketMember = (id: TeamRocketMemberId): TeamRocketMember | 
 };
 
 export const getTeamRocketMemberOrder = (): TeamRocketMemberId[] => {
-  return ['jessie', 'james', 'meowth', 'giovanni'];
+  return ['jessie', 'james', 'cassidy', 'meowth', 'giovanni'];
 };
 
 // All members are always available - no progression requirement

@@ -20,25 +20,25 @@ interface ParentSettingsProps {
   onBack: () => void;
 }
 
-const TIMER_OPTIONS = [
-  { value: null, label: 'No Timer' },
-  { value: 30, label: '30 seconds' },
-  { value: 45, label: '45 seconds' },
-  { value: 60, label: '60 seconds' },
-  { value: 90, label: '90 seconds' },
-  { value: 120, label: '2 minutes' },
-];
-
-export const ParentSettings = ({ 
-  settings, 
+export const ParentSettings = ({
+  settings,
   soundSettings,
   onUpdateSettings,
   onUpdateSoundSettings,
   onResetProgress,
-  onBack 
+  onBack
 }: ParentSettingsProps) => {
   const [showResetConfirm, setShowResetConfirm] = useState(false);
-  
+
+  const TIMER_OPTIONS = [
+    { value: null, label: 'No Timer' },
+    { value: 30, label: '30 seconds' },
+    { value: 45, label: '45 seconds' },
+    { value: 60, label: '60 seconds' },
+    { value: 90, label: '90 seconds' },
+    { value: 120, label: '2 minutes' },
+  ];
+
   const toggleOperation = (op: Operation) => {
     const current = settings.operations;
     if (current.includes(op)) {
@@ -49,7 +49,7 @@ export const ParentSettings = ({
       onUpdateSettings({ operations: [...current, op] });
     }
   };
-  
+
   const updateAddSubRange = (index: 0 | 1, value: number) => {
     const newRange: [number, number] = [...settings.addSubRange] as [number, number];
     newRange[index] = value;
@@ -57,7 +57,7 @@ export const ParentSettings = ({
       onUpdateSettings({ addSubRange: newRange });
     }
   };
-  
+
   const updateMultiplyRange = (index: 0 | 1, value: number) => {
     const newRange: [number, number] = [...settings.multiplyRange] as [number, number];
     newRange[index] = value;
@@ -65,7 +65,7 @@ export const ParentSettings = ({
       onUpdateSettings({ multiplyRange: newRange });
     }
   };
-  
+
   const updateDivideRange = (index: 0 | 1, value: number) => {
     const newRange: [number, number] = [...(settings.divideRange || [1, 5])] as [number, number];
     newRange[index] = Math.max(1, value);
@@ -73,7 +73,7 @@ export const ParentSettings = ({
       onUpdateSettings({ divideRange: newRange });
     }
   };
-  
+
   return (
     <div className="min-h-screen p-4 pb-24">
       {/* Header */}
@@ -82,7 +82,7 @@ export const ParentSettings = ({
           <ArrowLeft className="mr-2" /> Back
         </Button>
       </div>
-      
+
       {/* Title */}
       <div className="text-center mb-8">
         <h1 className="text-3xl font-black flex items-center justify-center gap-2">
@@ -91,7 +91,7 @@ export const ParentSettings = ({
         </h1>
         <p className="text-muted-foreground mt-1">Adjust difficulty for your child</p>
       </div>
-      
+
       <div className="max-w-md mx-auto space-y-8">
         {/* Operations */}
         <section className="bg-card rounded-2xl p-6 shadow-card">
@@ -106,7 +106,6 @@ export const ParentSettings = ({
                 key={op}
                 variant={settings.operations.includes(op) ? "default" : "outline"}
                 onClick={() => toggleOperation(op)}
-                className="capitalize"
               >
                 {op === 'addition' && '+ Addition'}
                 {op === 'subtraction' && '− Subtraction'}
@@ -116,7 +115,6 @@ export const ParentSettings = ({
               </Button>
             ))}
           </div>
-
         </section>
 
         {/* Squared Range */}
@@ -147,7 +145,7 @@ export const ParentSettings = ({
             </div>
           </section>
         )}
-        
+
         {/* Timer Settings */}
         <section className="bg-card rounded-2xl p-6 shadow-card">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
@@ -157,7 +155,7 @@ export const ParentSettings = ({
           <p className="text-sm text-muted-foreground mb-4">
             Set a time limit per question. Faster answers earn more points!
           </p>
-          
+
           <div className="space-y-3">
             {TIMER_OPTIONS.map(option => (
               <button
@@ -172,7 +170,7 @@ export const ParentSettings = ({
               >
                 <span className="font-medium">{option.label}</span>
                 {option.value && (
-                  <span className="text-sm opacity-75 ml-2">
+                  <span className="text-sm opacity-75 mx-2">
                     (Quick: +3⭐, Medium: +2⭐, Slow: +1⭐)
                   </span>
                 )}
@@ -180,7 +178,7 @@ export const ParentSettings = ({
             ))}
           </div>
         </section>
-        
+
         {/* Sound Settings */}
         <section className="bg-card rounded-2xl p-6 shadow-card">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
@@ -191,7 +189,7 @@ export const ParentSettings = ({
             )}
             Sound Settings
           </h2>
-          
+
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="font-medium">Background Music</span>
@@ -203,7 +201,7 @@ export const ParentSettings = ({
                 {soundSettings.musicEnabled ? 'On' : 'Off'}
               </Button>
             </div>
-            
+
             {soundSettings.musicEnabled && (
               <div>
                 <label className="text-sm text-muted-foreground mb-2 block">
@@ -220,7 +218,7 @@ export const ParentSettings = ({
                 />
               </div>
             )}
-            
+
             <div className="flex items-center justify-between">
               <span className="font-medium">Sound Effects</span>
               <Button
@@ -231,7 +229,7 @@ export const ParentSettings = ({
                 {soundSettings.sfxEnabled ? 'On' : 'Off'}
               </Button>
             </div>
-            
+
             {soundSettings.sfxEnabled && (
               <div>
                 <label className="text-sm text-muted-foreground mb-2 block">
@@ -250,14 +248,14 @@ export const ParentSettings = ({
             )}
           </div>
         </section>
-        
+
         {/* Add/Sub Range */}
         <section className="bg-card rounded-2xl p-6 shadow-card">
           <h2 className="text-xl font-bold mb-4">Addition & Subtraction Range</h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Numbers will be between {settings.addSubRange[0]} and {settings.addSubRange[1]}.
+            Numbers will be between {settings.addSubRange[0]} to {settings.addSubRange[1]}.
           </p>
-          
+
           <div className="flex items-center gap-4">
             <div className="flex-1">
               <label className="text-sm font-medium mb-1 block">Min</label>
@@ -284,15 +282,15 @@ export const ParentSettings = ({
             </div>
           </div>
         </section>
-        
+
         {/* Multiply Range */}
         {settings.operations.includes('multiplication') && (
           <section className="bg-card rounded-2xl p-6 shadow-card">
             <h2 className="text-xl font-bold mb-4">Multiplication Range</h2>
             <p className="text-sm text-muted-foreground mb-4">
-              Numbers will be between {settings.multiplyRange[0]} and {settings.multiplyRange[1]}.
+              Numbers will be between {settings.multiplyRange[0]} to {settings.multiplyRange[1]}.
             </p>
-            
+
             <div className="flex items-center gap-4">
               <div className="flex-1">
                 <label className="text-sm font-medium mb-1 block">Min</label>
@@ -320,15 +318,15 @@ export const ParentSettings = ({
             </div>
           </section>
         )}
-        
+
         {/* Division Range */}
         {settings.operations.includes('division') && (
           <section className="bg-card rounded-2xl p-6 shadow-card">
             <h2 className="text-xl font-bold mb-4">Division Range</h2>
             <p className="text-sm text-muted-foreground mb-4">
-              Divisor will be between {settings.divideRange?.[0] || 1} and {settings.divideRange?.[1] || 5}.
+              Divisor will be between {settings.divideRange?.[0] || 1} to {settings.divideRange?.[1] || 5}.
             </p>
-            
+
             <div className="flex items-center gap-4">
               <div className="flex-1">
                 <label className="text-sm font-medium mb-1 block">Min</label>
@@ -356,7 +354,7 @@ export const ParentSettings = ({
             </div>
           </section>
         )}
-        
+
         <section className="bg-card rounded-2xl p-6 shadow-card border-2 border-destructive/20">
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-destructive" />
@@ -365,10 +363,10 @@ export const ParentSettings = ({
           <p className="text-sm text-muted-foreground mb-4">
             This will reset all points and collected cards. This cannot be undone!
           </p>
-          
+
           {!showResetConfirm ? (
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => setShowResetConfirm(true)}
               className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
             >
@@ -376,8 +374,8 @@ export const ParentSettings = ({
             </Button>
           ) : (
             <div className="flex gap-3">
-              <Button 
-                variant="destructive" 
+              <Button
+                variant="destructive"
                 onClick={() => {
                   onResetProgress();
                   setShowResetConfirm(false);
@@ -385,8 +383,8 @@ export const ParentSettings = ({
               >
                 Yes, Reset Everything
               </Button>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setShowResetConfirm(false)}
               >
                 Cancel

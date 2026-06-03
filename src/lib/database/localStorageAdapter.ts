@@ -1,4 +1,4 @@
-import { DatabaseAdapter, GameData, defaultGameData } from './types';
+import { DatabaseAdapter, GameData, defaultGameData, defaultDefeatedRocketMembers } from './types';
 
 const STORAGE_KEY = 'math-creatures-game-state';
 
@@ -14,6 +14,7 @@ export class LocalStorageAdapter implements DatabaseAdapter {
         // Migrate old data structure to new one
         this.data = {
           points: parsed.points ?? defaultGameData.points,
+          teamRocketPoints: parsed.teamRocketPoints ?? 0,
           collectedCards: parsed.collectedCards ?? defaultGameData.collectedCards,
           settings: {
             operations: parsed.settings?.operations ?? defaultGameData.settings.operations,
@@ -21,6 +22,15 @@ export class LocalStorageAdapter implements DatabaseAdapter {
             multiplyRange: parsed.settings?.multiplyRange ?? defaultGameData.settings.multiplyRange,
             divideRange: parsed.settings?.divideRange ?? defaultGameData.settings.divideRange,
             timerSeconds: parsed.settings?.timerSeconds ?? defaultGameData.settings.timerSeconds,
+            powerOfTwoEnabled: parsed.settings?.powerOfTwoEnabled ?? false,
+            powerOfTwoMaxExponent: parsed.settings?.powerOfTwoMaxExponent ?? 5,
+            teamRocketOperations: parsed.settings?.teamRocketOperations ?? ['addition'],
+            teamRocketEquationLength: parsed.settings?.teamRocketEquationLength ?? 2,
+            teamRocketNumberRange: parsed.settings?.teamRocketNumberRange ?? [0, 10],
+          },
+          defeatedRocketMembers: {
+            ...defaultDefeatedRocketMembers,
+            ...(parsed.defeatedRocketMembers ?? {}),
           },
         };
       } else {

@@ -25,18 +25,16 @@ interface Problem {
 const generateProblem = (settings: GameSettings): Problem => {
   const { operations, addSubRange, multiplyRange, divideRange, powerOfTwoMaxExponent } = settings;
 
-  // Use operations directly (powerOfTwo is now part of the operations array)
   const operation = operations[Math.floor(Math.random() * operations.length)];
 
   let num1: number, num2: number, answer: number, display: string;
 
   if (operation === 'powerOfTwo') {
-    // Generate a squared problem: n² = ?
     const maxBase = powerOfTwoMaxExponent || 10;
-    num1 = Math.floor(Math.random() * maxBase) + 1; // base from 1 to maxBase
-    num2 = 2; // always squaring
+    num1 = Math.floor(Math.random() * maxBase) + 1;
+    num2 = 2;
     answer = num1 * num1;
-    display = `${num1}²`; // Will be rendered with superscript in UI
+    display = `${num1}²`;
   } else if (operation === 'multiplication') {
     num1 = Math.floor(Math.random() * (multiplyRange[1] - multiplyRange[0] + 1)) + multiplyRange[0];
     num2 = Math.floor(Math.random() * (multiplyRange[1] - multiplyRange[0] + 1)) + multiplyRange[0];
@@ -67,7 +65,6 @@ const generateOptions = (correctAnswer: number, operation?: Operation): number[]
   const options = new Set<number>([correctAnswer]);
 
   if (operation === 'powerOfTwo') {
-    // For squared numbers, use nearby squares as wrong answers
     const squares = [1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144];
     const shuffledSquares = squares
       .filter(s => s !== correctAnswer)
@@ -78,7 +75,6 @@ const generateOptions = (correctAnswer: number, operation?: Operation): number[]
       options.add(square);
     }
 
-    // If still need more options, add some close numbers
     while (options.size < 4) {
       const offset = Math.floor(Math.random() * 10) - 5;
       const wrongAnswer = Math.max(1, correctAnswer + offset);
@@ -99,44 +95,36 @@ const generateOptions = (correctAnswer: number, operation?: Operation): number[]
   return Array.from(options).sort(() => Math.random() - 0.5);
 };
 
-// Calculate points based on time remaining
 const calculatePoints = (
-  timeRemaining: number | null, 
+  timeRemaining: number | null,
   totalTime: number | null,
   streak: number
 ): number => {
   const streakBonus = Math.floor(streak / 3);
-  
+
   if (totalTime === null || timeRemaining === null) {
-    // No timer mode - flat 1 point + streak bonus
     return 1 + streakBonus;
   }
-  
+
   if (timeRemaining <= 0) {
-    // Time expired - only 1 point
     return 1;
   }
-  
+
   const percentRemaining = timeRemaining / totalTime;
-  
+
   if (percentRemaining > 0.66) {
-    // Quick answer (>66% time left) - 3 points
     return 3 + streakBonus;
   } else if (percentRemaining > 0.33) {
-    // Medium answer (33-66% time left) - 2 points
     return 2 + streakBonus;
   } else {
-    // Slow answer (<33% time left) - 1 point
     return 1 + streakBonus;
   }
 };
 
-
-
-export const MathGame = ({ 
-  settings, 
-  points, 
-  onAddPoints, 
+export const MathGame = ({
+  settings,
+  points,
+  onAddPoints,
   onBack,
   onPlaySuccess,
   onPlayMistake,
@@ -149,32 +137,30 @@ export const MathGame = ({
   const [totalCorrect, setTotalCorrect] = useState(0);
   const [timeRemaining, setTimeRemaining] = useState<number | null>(settings.timerSeconds);
   const [lastPoints, setLastPoints] = useState(0);
-  
+
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const startTimeRef = useRef<number>(Date.now());
-  
-  // Timer logic
+
   useEffect(() => {
     if (settings.timerSeconds === null) return;
-    
-    // Reset timer for new problem
+
     setTimeRemaining(settings.timerSeconds);
     startTimeRef.current = Date.now();
-    
+
     timerRef.current = setInterval(() => {
       setTimeRemaining(prev => {
         if (prev === null || prev <= 0) return 0;
         return prev - 1;
       });
     }, 1000);
-    
+
     return () => {
       if (timerRef.current) {
         clearInterval(timerRef.current);
       }
     };
   }, [problem, settings.timerSeconds]);
-  
+
   const nextProblem = useCallback(() => {
     const newProblem = generateProblem(settings);
     setProblem(newProblem);
@@ -184,38 +170,36 @@ export const MathGame = ({
     setTimeRemaining(settings.timerSeconds);
     startTimeRef.current = Date.now();
   }, [settings]);
-  
+
   const handleAnswer = (answer: number) => {
     if (feedback !== null) return;
-    
+
     setSelectedAnswer(answer);
-    
-    // Stop timer
+
     if (timerRef.current) {
       clearInterval(timerRef.current);
     }
-    
+
     if (answer === problem.answer) {
       setFeedback('correct');
       onPlaySuccess();
-      
+
       const pointsEarned = calculatePoints(timeRemaining, settings.timerSeconds, streak);
       setLastPoints(pointsEarned);
       onAddPoints(pointsEarned);
       setStreak(prev => prev + 1);
       setTotalCorrect(prev => prev + 1);
-      
+
       setTimeout(nextProblem, 1200);
     } else {
       setFeedback('wrong');
       onPlayMistake();
       setStreak(0);
-      
+
       setTimeout(nextProblem, 1500);
     }
   };
-  
-  // Timer bar color - always show destructive when low or zero
+
   const getTimerColor = () => {
     if (timeRemaining === null || settings.timerSeconds === null) return 'bg-success';
     if (timeRemaining <= 0) return 'bg-destructive';
@@ -224,14 +208,12 @@ export const MathGame = ({
     if (percent > 0.33) return 'bg-warning';
     return 'bg-destructive';
   };
-  
-  // Timer percentage for bar width - minimum 3% so it's always visible
-  const timerPercent = 
-    timeRemaining !== null && settings.timerSeconds 
+
+  const timerPercent =
+    timeRemaining !== null && settings.timerSeconds
       ? Math.max(3, (timeRemaining / settings.timerSeconds) * 100)
       : 100;
-  
-  
+
   return (
     <div className="min-h-screen p-4 flex flex-col">
       {/* Header */}
@@ -241,7 +223,7 @@ export const MathGame = ({
         </Button>
         <PointsDisplay points={points} animate={feedback === 'correct'} />
       </div>
-      
+
       {/* Timer Bar */}
       {settings.timerSeconds !== null && (
         <div className="mb-4 max-w-md mx-auto w-full">
@@ -262,14 +244,14 @@ export const MathGame = ({
             )}
           </div>
           <div className="h-3 bg-muted rounded-full overflow-hidden">
-            <div 
+            <div
               className={cn("h-full transition-all duration-1000 ease-linear", getTimerColor())}
               style={{ width: `${timerPercent}%` }}
             />
           </div>
         </div>
       )}
-      
+
       {/* Stats */}
       <div className="flex justify-center gap-6 mb-8">
         <div className="text-center">
@@ -283,7 +265,7 @@ export const MathGame = ({
           <div className="text-sm text-muted-foreground">Streak</div>
         </div>
       </div>
-      
+
       {/* Problem Card */}
       <div className={cn(
         "bg-card rounded-3xl shadow-card p-8 mb-8 mx-auto w-full max-w-md transition-all duration-300",
@@ -301,7 +283,7 @@ export const MathGame = ({
           <div className="text-4xl font-bold text-muted-foreground">= ?</div>
         </div>
       </div>
-      
+
       {/* Feedback */}
       {feedback && (
         <div className={cn(
@@ -321,7 +303,7 @@ export const MathGame = ({
           </div>
         </div>
       )}
-      
+
       {/* Answer Options */}
       <div className="grid grid-cols-2 gap-4 max-w-md mx-auto w-full">
         {options.map((option) => (
@@ -347,7 +329,7 @@ export const MathGame = ({
           </Button>
         ))}
       </div>
-      
+
       {/* Streak bonus info */}
       {streak >= 3 && (
         <div className="text-center mt-6 text-accent font-bold animate-bounce-in">

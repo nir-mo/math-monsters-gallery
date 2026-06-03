@@ -8,6 +8,7 @@ import { CardCollection } from '@/components/CardCollection';
 import { ParentSettings } from '@/components/ParentSettings';
 import { TeamRocketOpponentSelect } from '@/components/TeamRocketOpponentSelect';
 import { TeamRocketBattle } from '@/components/TeamRocketBattle';
+import { WordProblemBattle } from '@/components/WordProblemBattle';
 import { TeamRocketMember } from '@/data/teamRocket';
 
 type Screen = 'home' | 'game' | 'shop' | 'collection' | 'settings' | 'battleSelect' | 'battle';
@@ -63,7 +64,7 @@ const Index = () => {
   const handleBattleVictory = () => {
     if (selectedOpponent) {
       defeatRocketMember(selectedOpponent.id);
-      addTRPoints(selectedOpponent.rewardPoints); // Use TR points instead of regular points
+      addTRPoints(selectedOpponent.rewardPoints);
       playSuccess();
     }
     setSelectedOpponent(null);
@@ -153,7 +154,21 @@ const Index = () => {
         />
       )}
 
-      {currentScreen === 'battle' && selectedOpponent && (
+      {currentScreen === 'battle' && selectedOpponent && selectedOpponent.battleType === 'wordProblem' && (
+        <WordProblemBattle
+          opponent={selectedOpponent}
+          onVictory={handleBattleVictory}
+          onDefeat={handleBattleDefeat}
+          onBack={() => {
+            setSelectedOpponent(null);
+            setCurrentScreen('battleSelect');
+          }}
+          onPlaySuccess={playSuccess}
+          onPlayMistake={playMistake}
+        />
+      )}
+
+      {currentScreen === 'battle' && selectedOpponent && selectedOpponent.battleType !== 'wordProblem' && (
         <TeamRocketBattle
           opponent={selectedOpponent}
           collectedCards={collectedCards}

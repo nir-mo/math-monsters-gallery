@@ -4,6 +4,7 @@
 export interface DefeatedRocketMembers {
   jessie: boolean;
   james: boolean;
+  cassidy: boolean;
   meowth: boolean;
   giovanni: boolean;
 }
@@ -53,6 +54,7 @@ export interface DatabaseAdapter {
 export const defaultDefeatedRocketMembers: DefeatedRocketMembers = {
   jessie: false,
   james: false,
+  cassidy: false,
   meowth: false,
   giovanni: false,
 };

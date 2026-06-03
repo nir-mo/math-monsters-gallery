@@ -43,21 +43,18 @@ export const TeamRocketBattle = ({
   const [mistakes, setMistakes] = useState(0);
   const [equation, setEquation] = useState<BattleEquation | null>(null);
   const [numberCards, setNumberCards] = useState<NumberCard[]>([]);
-  const [selectedCards, setSelectedCards] = useState<Map<number, number>>(new Map()); // blankIndex -> cardNumber
+  const [selectedCards, setSelectedCards] = useState<Map<number, number>>(new Map());
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
   const [battleState, setBattleState] = useState<'intro' | 'battle' | 'victory' | 'defeat'>('intro');
 
-  // Get player's collected Pokemon for displaying as number cards
   const getPlayerPokemon = useCallback((): Creature[] => {
     const collected = creatures.filter(c => collectedCards.includes(c.id));
-    // If player has no cards, use some default creatures
     if (collected.length < 6) {
       return creatures.slice(0, 10);
     }
     return collected;
   }, [collectedCards]);
 
-  // Generate a new equation and number cards
   const generateNewRound = useCallback(() => {
     const newEquation = generateBattleEquation({
       operations: opponent.operations,
@@ -66,11 +63,9 @@ export const TeamRocketBattle = ({
       maxBlanks: 2,
     });
 
-    // Get correct values for generating number cards
     const correctValues = newEquation.blanks.map(b => b.correctValue);
     const cardNumbers = generateNumberCards(correctValues, opponent.numberRange, 4);
 
-    // Assign numbers to random Pokemon from player's collection
     const playerPokemon = getPlayerPokemon();
     const shuffledPokemon = [...playerPokemon].sort(() => Math.random() - 0.5);
     const cards: NumberCard[] = cardNumbers.map((num, i) => ({
@@ -84,31 +79,26 @@ export const TeamRocketBattle = ({
     setFeedback(null);
   }, [opponent, getPlayerPokemon]);
 
-  // Start battle
   useEffect(() => {
     if (battleState === 'battle' && !equation) {
       generateNewRound();
     }
   }, [battleState, equation, generateNewRound]);
 
-  // Handle card selection
   const handleCardSelect = (cardNumber: number) => {
     if (!equation || feedback !== null) return;
 
-    // Find the next unfilled blank
     const nextBlankIndex = equation.blanks.findIndex(
       (_, index) => !selectedCards.has(index)
     );
 
-    if (nextBlankIndex === -1) return; // All blanks filled
+    if (nextBlankIndex === -1) return;
 
     const newSelected = new Map(selectedCards);
     newSelected.set(nextBlankIndex, cardNumber);
     setSelectedCards(newSelected);
 
-    // Check if all blanks are filled
     if (newSelected.size === equation.blanks.length) {
-      // Validate solution - check if the math is correct
       const isCorrect = validateEquationSolution(equation, newSelected);
 
       if (isCorrect) {
@@ -141,7 +131,6 @@ export const TeamRocketBattle = ({
     }
   };
 
-  // Clear last selection
   const handleClearLast = () => {
     if (selectedCards.size === 0 || feedback !== null) return;
     const newSelected = new Map(selectedCards);
@@ -152,7 +141,6 @@ export const TeamRocketBattle = ({
     }
   };
 
-  // Render equation with blanks
   const renderEquation = () => {
     if (!equation) return null;
 
@@ -160,7 +148,6 @@ export const TeamRocketBattle = ({
     const elements: JSX.Element[] = [];
 
     parts.forEach((part, index) => {
-      // Add the text part
       if (part) {
         elements.push(
           <span key={`part-${index}`} className="text-4xl sm:text-5xl font-black">
@@ -169,7 +156,6 @@ export const TeamRocketBattle = ({
         );
       }
 
-      // Add blank if not the last part
       if (index < parts.length - 1) {
         const blankValue = selectedCards.get(index);
         elements.push(
@@ -210,8 +196,12 @@ export const TeamRocketBattle = ({
           <p className="text-2xl font-bold italic mb-8">"{opponent.catchphrase}"</p>
 
           <div className="bg-card rounded-2xl p-4 shadow-card mb-6">
-            <p className="text-sm text-muted-foreground mb-2">Win {ROUNDS_TO_WIN} rounds to defeat {opponent.name}!</p>
-            <p className="text-sm text-muted-foreground">You can make {MAX_MISTAKES} mistakes.</p>
+            <p className="text-sm text-muted-foreground mb-2">
+              Win {ROUNDS_TO_WIN} rounds to defeat {opponent.name}!
+            </p>
+            <p className="text-sm text-muted-foreground">
+              You can make {MAX_MISTAKES} mistakes.
+            </p>
           </div>
 
           <div className="flex gap-4">
@@ -328,7 +318,6 @@ export const TeamRocketBattle = ({
           <ArrowLeft className="mr-2" /> Flee
         </Button>
 
-        {/* Opponent Mini Portrait */}
         <div className="flex items-center gap-2">
           <span className="font-bold text-sm">{opponent.name}</span>
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-purple-900/20 to-purple-600/20 overflow-hidden">
@@ -343,13 +332,11 @@ export const TeamRocketBattle = ({
 
       {/* Progress */}
       <div className="flex items-center justify-between mb-4 max-w-md mx-auto w-full">
-        {/* Rounds */}
         <div className="flex items-center gap-1">
           <Trophy className="w-5 h-5 text-primary" />
           <span className="font-bold">{currentRound}/{ROUNDS_TO_WIN}</span>
         </div>
 
-        {/* Hearts (mistakes remaining) */}
         <div className="flex gap-1">
           {Array.from({ length: MAX_MISTAKES }).map((_, i) => (
             <Heart

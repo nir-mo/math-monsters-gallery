@@ -1,13 +1,21 @@
-import { Creature, getRarityLabel, TeamRocketMemberId } from '@/data/creatures';
+import { Creature, TeamRocketMemberId } from '@/data/creatures';
 import { cn } from '@/lib/utils';
 import { Sparkles, Lock, Check } from 'lucide-react';
+
+const RARITY_LABELS: Record<string, string> = {
+  common: 'Common',
+  uncommon: 'Uncommon',
+  rare: 'Rare',
+  epic: 'Epic',
+  legendary: 'Legendary',
+};
 
 interface CreatureCardProps {
   creature: Creature;
   owned?: boolean;
   locked?: boolean;
-  teamRocketLocked?: boolean; // Locked because Team Rocket member not defeated
-  unlockedByName?: string; // Name of Team Rocket member that unlocks this
+  teamRocketLocked?: boolean;
+  unlockedByName?: string;
   onClick?: () => void;
   showPrice?: boolean;
 }
@@ -23,12 +31,19 @@ export const CreatureCard = ({
 }: CreatureCardProps) => {
   const isTeamRocket = creature.isTeamRocket || creature.unlockedBy;
   const rarityClass = isTeamRocket ? '' : `card-rarity-${creature.rarity}`;
-  
+
   const isLocked = locked || teamRocketLocked;
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!teamRocketLocked && onClick) {
+      onClick();
+    }
+  };
 
   return (
     <div
-      onClick={!teamRocketLocked ? onClick : undefined}
+      onClick={handleClick}
       className={cn(
         "relative bg-card rounded-2xl border-4 overflow-hidden transition-all duration-300 cursor-pointer group",
         rarityClass,
@@ -75,24 +90,20 @@ export const CreatureCard = ({
           </div>
         )}
 
-        {/* Rarity sparkle effect for legendary */}
         {creature.rarity === 'legendary' && !isTeamRocket && (
           <div className="absolute inset-0 bg-gradient-to-t from-yellow-400/20 to-transparent animate-pulse" />
         )}
 
-        {/* Team Rocket legendary effect */}
         {creature.rarity === 'legendary' && isTeamRocket && (
           <div className="absolute inset-0 bg-gradient-to-t from-purple-500/30 to-transparent animate-pulse" />
         )}
 
-        {/* Owned badge */}
         {owned && (
           <div className="absolute top-2 right-2 bg-success text-success-foreground rounded-full p-1.5">
             <Check className="w-4 h-4" />
           </div>
         )}
 
-        {/* Team Rocket Locked overlay */}
         {teamRocketLocked && (
           <div className="absolute inset-0 bg-foreground/40 flex flex-col items-center justify-center p-2">
             <Lock className="w-10 h-10 text-muted mb-1" />
@@ -104,14 +115,13 @@ export const CreatureCard = ({
           </div>
         )}
 
-        {/* Regular locked overlay (can't afford) */}
         {locked && !teamRocketLocked && (
           <div className="absolute inset-0 bg-foreground/30 flex items-center justify-center">
             <Lock className="w-12 h-12 text-muted" />
           </div>
         )}
       </div>
-      
+
       {/* Info area */}
       <div className={cn("p-3", isTeamRocket && "bg-purple-900/20")}>
         <div className="flex items-center justify-between mb-1">
@@ -130,7 +140,7 @@ export const CreatureCard = ({
         <div className="flex items-center justify-between">
           {isTeamRocket ? (
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-600/30 text-purple-300">
-              TR {getRarityLabel(creature.rarity)}
+              TR {RARITY_LABELS[creature.rarity]}
             </span>
           ) : (
             <span className={cn(
@@ -141,7 +151,7 @@ export const CreatureCard = ({
               creature.rarity === 'epic' && "bg-rarity-epic/20 text-rarity-epic",
               creature.rarity === 'legendary' && "bg-rarity-legendary/20 text-rarity-legendary",
             )}>
-              {getRarityLabel(creature.rarity)}
+              {RARITY_LABELS[creature.rarity]}
             </span>
           )}
 

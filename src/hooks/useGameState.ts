@@ -10,11 +10,12 @@ import {
 
 export type Operation = 'addition' | 'subtraction' | 'multiplication' | 'division' | 'powerOfTwo';
 
-export type TeamRocketMemberId = 'jessie' | 'james' | 'meowth' | 'giovanni';
+export type TeamRocketMemberId = 'jessie' | 'james' | 'cassidy' | 'meowth' | 'giovanni';
 
 export interface DefeatedRocketMembers {
   jessie: boolean;
   james: boolean;
+  cassidy: boolean;
   meowth: boolean;
   giovanni: boolean;
 }
@@ -76,7 +77,10 @@ const mergeWithDefaults = (data: GameData | null): GameState => {
     teamRocketPoints: data.teamRocketPoints ?? 0,
     collectedCards: data.collectedCards,
     settings: mergedSettings,
-    defeatedRocketMembers: data.defeatedRocketMembers ?? defaultDefeatedRocketMembers,
+    defeatedRocketMembers: {
+      ...defaultDefeatedRocketMembers,
+      ...(data.defeatedRocketMembers ?? {}),
+    },
   };
 };
 

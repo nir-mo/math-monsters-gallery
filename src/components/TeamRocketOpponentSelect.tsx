@@ -5,6 +5,14 @@ import { DefeatedRocketMembers } from '@/hooks/useGameState';
 import { ArrowLeft, Trophy, Swords, Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+const DIFFICULTY_LABELS: Record<number, string> = {
+  1: 'Easy',
+  2: 'Medium',
+  3: 'Hard',
+  4: 'Very Hard',
+  5: 'Boss',
+};
+
 interface TeamRocketOpponentSelectProps {
   points: number;
   teamRocketPoints: number;
@@ -80,7 +88,6 @@ export const TeamRocketOpponentSelect = ({
                 </div>
               )}
 
-
               <div className="flex gap-4">
                 {/* Portrait */}
                 <div className="w-20 h-20 rounded-xl bg-gradient-to-br from-purple-900/20 to-purple-600/20 flex items-center justify-center overflow-hidden">
@@ -89,7 +96,6 @@ export const TeamRocketOpponentSelect = ({
                     alt={member.name}
                     className="w-full h-full object-contain"
                     onError={(e) => {
-                      // Fallback if image fails to load
                       (e.target as HTMLImageElement).style.display = 'none';
                     }}
                   />
@@ -114,11 +120,7 @@ export const TeamRocketOpponentSelect = ({
                       />
                     ))}
                     <span className="text-xs text-muted-foreground ml-1">
-                      {member.difficulty === 1 && "Easy"}
-                      {member.difficulty === 2 && "Medium"}
-                      {member.difficulty === 3 && "Hard"}
-                      {member.difficulty === 4 && "Very Hard"}
-                      {member.difficulty === 5 && "Boss"}
+                      {DIFFICULTY_LABELS[member.difficulty]}
                     </span>
                   </div>
 
@@ -134,8 +136,20 @@ export const TeamRocketOpponentSelect = ({
                 </div>
               </div>
 
+              {/* Word Problem Badge */}
+              {member.battleType === 'wordProblem' && (
+                <div className="mt-3 text-center">
+                  <span className="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-bold">
+                    📖 Word Problems in Hebrew
+                  </span>
+                </div>
+              )}
+
               {/* Catchphrase */}
-              <p className="mt-3 text-sm italic text-muted-foreground text-center">
+              <p className={cn(
+                "mt-3 text-sm italic text-muted-foreground text-center",
+                member.battleType === 'wordProblem' && "mt-2"
+              )} dir={member.battleType === 'wordProblem' ? 'rtl' : undefined} lang={member.battleType === 'wordProblem' ? 'he' : undefined}>
                 "{member.catchphrase}"
               </p>
 

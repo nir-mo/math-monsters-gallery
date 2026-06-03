@@ -12,13 +12,20 @@ interface CardCollectionProps {
 
 type CollectionFilter = 'all' | 'regular' | 'teamRocket';
 
+const RARITY_LABELS: Record<string, string> = {
+  common: 'Common',
+  uncommon: 'Uncommon',
+  rare: 'Rare',
+  epic: 'Epic',
+  legendary: 'Legendary',
+};
+
 export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) => {
   const [selectedCard, setSelectedCard] = useState<Creature | null>(null);
   const [filter, setFilter] = useState<CollectionFilter>('all');
 
   const ownedCreatures = creatures.filter(c => collectedCards.includes(c.id));
 
-  // Filter by type
   const filteredOwned = ownedCreatures.filter(c => {
     const isTeamRocket = c.isTeamRocket || c.unlockedBy;
     if (filter === 'regular' && isTeamRocket) return false;
@@ -26,16 +33,14 @@ export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) 
     return true;
   });
 
-  // Count Team Rocket Pokemon
   const teamRocketOwned = ownedCreatures.filter(c => c.isTeamRocket || c.unlockedBy);
   const totalTeamRocket = creatures.filter(c => c.isTeamRocket || c.unlockedBy);
 
   const totalCreatures = creatures.length;
   const progressPercent = (ownedCreatures.length / totalCreatures) * 100;
 
-  // Group by rarity
   const byRarity = (rarity: Rarity) => filteredOwned.filter(c => c.rarity === rarity);
-  
+
   return (
     <div className="min-h-screen p-4 pb-24">
       {/* Header */}
@@ -44,7 +49,7 @@ export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) 
           <ArrowLeft className="mr-2" /> Back
         </Button>
       </div>
-      
+
       {/* Title & Progress */}
       <div className="text-center mb-6">
         <h1 className="text-3xl font-black flex items-center justify-center gap-2">
@@ -52,9 +57,9 @@ export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) 
           My Collection
         </h1>
         <p className="text-muted-foreground mt-1">
-          {ownedCreatures.length} of {totalCreatures} cards collected
+          {ownedCreatures.length} / {totalCreatures} cards collected
         </p>
-        
+
         {/* Progress Bar */}
         <div className="mt-4 max-w-md mx-auto">
           <div className="h-4 bg-muted rounded-full overflow-hidden">
@@ -71,7 +76,7 @@ export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) 
         {/* Team Rocket Progress */}
         {totalTeamRocket.length > 0 && (
           <div className="mt-3 text-sm text-purple-400">
-            🚀 Team Rocket: {teamRocketOwned.length}/{totalTeamRocket.length} collected
+            🚀 Team Rocket: {teamRocketOwned.length}/{totalTeamRocket.length}
           </div>
         )}
       </div>
@@ -115,18 +120,18 @@ export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) 
           {(['legendary', 'epic', 'rare', 'uncommon', 'common'] as Rarity[]).map(rarity => {
             const cards = byRarity(rarity);
             if (cards.length === 0) return null;
-            
+
             return (
               <div key={rarity}>
                 <h2 className={cn(
-                  "text-lg font-bold mb-3 capitalize",
+                  "text-lg font-bold mb-3",
                   rarity === 'common' && "text-rarity-common",
                   rarity === 'uncommon' && "text-rarity-uncommon",
                   rarity === 'rare' && "text-rarity-rare",
                   rarity === 'epic' && "text-rarity-epic",
                   rarity === 'legendary' && "text-rarity-legendary",
                 )}>
-                  {rarity} ({cards.length})
+                  {RARITY_LABELS[rarity]} ({cards.length})
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                   {cards.map(creature => (
@@ -143,23 +148,30 @@ export const CardCollection = ({ collectedCards, onBack }: CardCollectionProps) 
           })}
         </div>
       )}
-      
+
       {/* Card Detail Modal */}
       {selectedCard && (
-        <div className="fixed inset-0 bg-foreground/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-card rounded-3xl p-6 max-w-sm w-full animate-bounce-in">
+        <div
+          className="fixed inset-0 bg-black/60 flex items-center justify-center p-4"
+          style={{ zIndex: 9999 }}
+          onClick={() => setSelectedCard(null)}
+        >
+          <div
+            className="bg-card rounded-3xl p-6 max-w-sm w-full animate-bounce-in shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex justify-end mb-2">
               <Button variant="ghost" size="icon" onClick={() => setSelectedCard(null)}>
                 <X />
               </Button>
             </div>
-            
+
             <div className="flex justify-center mb-4">
               <div className="w-48">
                 <CreatureCard creature={selectedCard} owned />
               </div>
             </div>
-            
+
             <div className="text-center">
               <h2 className="text-2xl font-black">{selectedCard.name}</h2>
               <p className="text-sm text-muted-foreground mb-2">Type: {selectedCard.type}</p>
