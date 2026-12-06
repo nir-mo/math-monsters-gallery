@@ -24,7 +24,7 @@ export const HomeScreen = ({ points, collectedCards, onNavigate }: HomeScreenPro
       <div className="text-center mb-8 mt-4">
         <div className="text-7xl mb-4 animate-float">🎴</div>
         <h1 className="text-4xl font-black text-gradient-sunny mb-2">
-          Math Creatures
+          Math Monsters
         </h1>
         <p className="text-lg text-muted-foreground">
           Solve math problems, collect cards!
