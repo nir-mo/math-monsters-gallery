@@ -22,7 +22,11 @@ export const HomeScreen = ({ points, collectedCards, onNavigate }: HomeScreenPro
 
       {/* Logo & Title */}
       <div className="text-center mb-8 mt-4">
-        <div className="text-7xl mb-4 animate-float">🎴</div>
+        <img
+          src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+          alt="Pikachu"
+          className="w-32 h-32 mx-auto mb-4 animate-float"
+        />
         <h1 className="text-4xl font-black text-gradient-sunny mb-2">
           Math Monsters
         </h1>
